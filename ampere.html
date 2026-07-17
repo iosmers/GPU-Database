@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ampere 架构 · NVIDIA AI GPU 速查</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink active" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理专用卡</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Architecture · 2020</span>
+  <h1>Ampere <span class="accent">(2020, TSMC 7nm / SEC 8nm)</span></h1>
+  <p class="sub">第三代 Tensor Core 引入 <b>TF32</b>（免改代码即可加速 FP32 训练）与 <b>BF16</b>，首创 <b>MIG 多实例 GPU</b> 与结构化稀疏。
+  A100 是 GPT-3 到 ChatGPT 之间全球大模型训练的绝对主力；A800 是应对 2022 年 10 月美国出口管制的中国特供版。</p>
+</header>
+
+<main>
+  <section class="block">
+    <h2>型号卡片</h2>
+    <div class="card-grid" id="cards"></div>
+  </section>
+
+  <section class="block">
+    <h2>参数对比表</h2>
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号…">
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="infer">推理专用</span>
+      <span class="chip" id="chip-china">🇨🇳 中国特供</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中 GPU</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>GPU 横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA 官方 datasheet。算力均为稠密值（sparse ×2）。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { archs: ["ampere"], hideCols: ["arch", "fp4", "fp8"] };
+window.PAGE_INIT = () => renderCards("cards", g => g.arch === "ampere");
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

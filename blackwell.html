@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blackwell 架构 · NVIDIA AI GPU 速查</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink active" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理专用卡</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Architecture · 2024</span>
+  <h1>Blackwell <span class="accent">(2024, TSMC 4NP)</span></h1>
+  <p class="sub">首次采用<b>双 reticle-limit die 合封</b>（208B 晶体管），第五代 Tensor Core 首发 <b>FP4</b> 与第二代 Transformer Engine，
+  NVLink 5 达 1.8 TB/s。真正的形态革命在系统级：GB200 NVL72 把 72 颗 GPU 组成单一 NVLink 域的机柜级"巨型 GPU"。
+  Blackwell Ultra (B300) 将 FP4 稠密算力提至 15 PFLOPS、显存提至 288GB，面向推理时代。</p>
+</header>
+
+<main>
+  <section class="block">
+    <h2>型号卡片</h2>
+    <div class="card-grid" id="cards"></div>
+  </section>
+
+  <section class="block">
+    <h2>参数对比表</h2>
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号…">
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="consumer">消费/工作站</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中 GPU</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>GPU 横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA 官方 datasheet 与 GTC 发布会资料。算力均为稠密值（sparse ×2）。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { archs: ["blackwell"], hideCols: ["arch"] };
+window.PAGE_INIT = () => renderCards("cards", g => g.arch === "blackwell");
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

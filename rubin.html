@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rubin 架构 · NVIDIA AI GPU 速查</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink active" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理专用卡</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Architecture · 2026 → 2027</span>
+  <h1>Rubin <span class="accent">(2026-2027, TSMC 3nm + HBM4)</span></h1>
+  <p class="sub">继 Blackwell 之后的新一代平台，与定制 Arm CPU <b>Vera</b>（88 核/176 线程）配对。
+  两大方向：<b>HBM4</b> 带宽跃升至 13 TB/s；以及首次为推理的 <b>prefill / decode 分离</b>设计专用芯片 —— Rubin CPX 用 GDDR7 承担算力密集的长上下文 prefill，VR200 用 HBM4 承担带宽密集的 decode。
+  2027 年的 Rubin Ultra 采用四 die 合封 + 1TB HBM4e，组成 NVL576 (Kyber 机柜)。<b>注意：未上市产品参数来自 GTC 发布会，量产前可能调整。</b></p>
+</header>
+
+<main>
+  <section class="block">
+    <h2>型号卡片</h2>
+    <div class="card-grid" id="cards"></div>
+  </section>
+
+  <section class="block">
+    <h2>参数对比表</h2>
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号…">
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中 GPU</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>GPU 横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA GTC 2025/2026 发布会资料，未上市产品参数可能调整。算力均为稠密值。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { archs: ["rubin"], hideCols: ["arch", "fp64", "tf32", "int8"] };
+window.PAGE_INIT = () => renderCards("cards", g => g.arch === "rubin");
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

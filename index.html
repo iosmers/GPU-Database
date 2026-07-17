@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVIDIA AI GPU 参数速查 · 总览对比</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink active" href="index.html">总览对比</a>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理专用卡</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Hardware Spec Explorer · 2026</span>
+  <h1>NVIDIA <span class="accent">AI 训练 / 推理 GPU</span> 参数速查</h1>
+  <p class="sub">覆盖 Volta → Rubin 七代架构的数据中心训练卡、推理卡、中国特供卡、消费级卡与整机超节点系统。
+  算力统一为 <b>稠密 (dense)</b> 值，启用结构化稀疏 (2:4 sparsity) 时可再 ×2。点击表头排序，勾选型号可横向对比。</p>
+  <div class="hero-stats" id="hero-stats"></div>
+</header>
+
+<main>
+  <section class="block">
+    <h2>分类入口</h2>
+    <div class="cat-grid">
+      <a class="cat-card" href="ampere.html"><h3>Ampere (2020)</h3><p>A100 / A800 / A30 / A10 — TF32 与 MIG 的开创者</p></a>
+      <a class="cat-card" href="hopper.html"><h3>Hopper (2022)</h3><p>H100 / H200 / H800 / H20 — FP8 Transformer Engine 时代</p></a>
+      <a class="cat-card" href="blackwell.html"><h3>Blackwell (2024)</h3><p>B100 / B200 / B300 / GB200 — 双 die 合封与 FP4</p></a>
+      <a class="cat-card" href="rubin.html"><h3>Rubin (2026)</h3><p>VR200 / Rubin CPX / Rubin Ultra — HBM4 与分离式推理</p></a>
+      <a class="cat-card" href="inference.html"><h3>推理专用卡</h3><p>T4 / L4 / L20 / L40S / A10 / A30 — 低功耗推理与视频</p></a>
+      <a class="cat-card" href="systems.html"><h3>整机 / 超节点</h3><p>DGX / HGX / GB200 NVL72 / Vera Rubin NVL144</p></a>
+      <a class="cat-card" href="consumer.html"><h3>消费 / 工作站</h3><p>RTX 4090 / 5090 / RTX PRO 6000 — 产业界的旁路选择</p></a>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>全量对比表</h2>
+    <p class="desc">鼠标悬停在行上可查看该卡的定位说明。<span class="tag china">中国特供</span> 为出口管制下的降规版本，<span class="tag future">未上市</span> 参数来自官方发布会，量产前可能调整。</p>
+
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号 / 架构 / 显存类型…">
+      <span class="chip" data-arch="volta">Volta</span>
+      <span class="chip" data-arch="turing">Turing</span>
+      <span class="chip" data-arch="ampere">Ampere</span>
+      <span class="chip" data-arch="hopper">Hopper</span>
+      <span class="chip" data-arch="ada">Ada</span>
+      <span class="chip" data-arch="blackwell">Blackwell</span>
+      <span class="chip" data-arch="rubin">Rubin</span>
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="infer">推理专用</span>
+      <span class="chip" data-cat="consumer">消费/工作站</span>
+      <span class="chip" id="chip-china">🇨🇳 中国特供</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中 GPU</button>
+  <button class="btn ghost">清空</button>
+</div>
+
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>GPU 横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA 官方 datasheet 与 GTC 发布会资料，整理于 2026-07。算力均为稠密值（sparse ×2）；同型号不同 OEM 机型的功耗/频率可能略有差异。</p>
+  <p>本站为静态页面，无任何外部依赖，可直接部署到任意静态托管服务。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>整机 / 超节点系统 · NVIDIA AI GPU 速查</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理专用卡</a>
+  <a class="navlink active" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Category · Systems & Superpods</span>
+  <h1>整机 / 超节点系统 <span class="accent">(DGX → HGX → NVL 机柜)</span></h1>
+  <p class="sub">三种形态：<b>DGX</b> 是 NVIDIA 自有品牌整机；<b>HGX</b> 是给 OEM 的 GPU 基板（8 卡 NVLink 全互联）；
+  <b>NVL 机柜</b>（GB200 NVL72 起）把整机柜 GPU 组成单一 NVLink 域的"超节点"，从此采购单位从"台"变成"柜"。
+  系统级算力下表以 <b>PFLOPS 稠密值</b> 计（EFLOPS = 1000 PFLOPS）。</p>
+</header>
+
+<main>
+  <section class="block">
+    <h2>系统对比</h2>
+    <div class="card-grid" id="sys-cards" style="grid-template-columns: repeat(auto-fill, minmax(420px, 1fr))"></div>
+  </section>
+
+  <section class="block">
+    <h2>演进脉络</h2>
+    <p class="desc">
+      单节点训练算力 (BF16 稠密)：DGX A100 <b>2.5 PF</b> → DGX H100 <b>8 PF</b> → HGX B200 <b>18 PF</b>；
+      超节点 FP4 推理：GB200 NVL72 <b>720 PF</b> → GB300 NVL72 <b>1080 PF</b> → Vera Rubin NVL144 <b>3.6 EF</b> → Rubin Ultra NVL576 <b>15 EF</b>。
+      五年间机柜级算力提升约 <b>20×</b>，而功耗从 6.5 kW/节点 走向 600 kW/柜 —— 供电与液冷成为数据中心的核心约束。
+    </p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA 官方 datasheet 与 GTC 发布会资料。未上市系统参数可能调整。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = {};
+window.PAGE_INIT = () => renderSystems("sys-cards");
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

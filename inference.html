@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推理专用卡 · NVIDIA AI GPU 速查</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="brand">⬢ NVIDIA AI GPU 速查</span>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink active" href="inference.html">推理专用卡</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="consumer.html">消费 / 工作站</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Category · Inference</span>
+  <h1>推理专用卡 <span class="accent">(T4 → L4 / L40S → Rubin CPX)</span></h1>
+  <p class="sub">特征：<b>PCIe 形态、无/弱 NVLink、GDDR 显存为主、功耗低</b>，用标准服务器即可大规模部署。
+  两条产品线：① 70W 级半高卡（T4 → L4 → L2），跑视频与轻量模型；② 300W 级双槽卡（A40 → L40 → L40S），48GB 显存跑中等规模 LLM。
+  L20 / L2 为中国特供降规版。Rubin CPX 则开创了"prefill 专用推理卡"新品类。</p>
+</header>
+
+<main>
+  <section class="block">
+    <h2>型号卡片</h2>
+    <div class="card-grid" id="cards"></div>
+  </section>
+
+  <section class="block">
+    <h2>参数对比表</h2>
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号…">
+      <span class="chip" data-arch="turing">Turing</span>
+      <span class="chip" data-arch="ampere">Ampere</span>
+      <span class="chip" data-arch="ada">Ada</span>
+      <span class="chip" data-arch="rubin">Rubin</span>
+      <span class="chip" id="chip-china">🇨🇳 中国特供</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中 GPU</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>GPU 横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA 官方 datasheet。算力均为稠密值（sparse ×2）。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { cats: ["infer"], hideCols: ["fp64"] };
+window.PAGE_INIT = () => renderCards("cards", g => g.cat === "infer");
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
