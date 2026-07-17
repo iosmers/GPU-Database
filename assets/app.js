@@ -32,7 +32,7 @@ const state = {
 };
 
 function fmtNum(v) {
-  if (v == null) return "—";
+  if (v == null) return "-";
   if (v >= 10000) return (v / 1000).toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + " P";
   return v.toLocaleString("zh-CN", { maximumFractionDigits: 1 });
 }
@@ -106,7 +106,7 @@ function renderTable() {
       }
       if (c.type === "arch") return `<td>${archTag(g)}</td>`;
       const v = c.get(g);
-      if (c.type === "str") return `<td class="${c.dim ? "dim" : ""}">${v ?? "—"}</td>`;
+      if (c.type === "str") return `<td class="${c.dim ? "dim" : ""}">${v ?? "-"}</td>`;
       const isMax = v != null && v === maxes[c.key] && list.length > 1;
       // 比例数据条: 开方缩放，避免跨数量级时小值完全不可见
       const p = v != null && maxes[c.key] > 0 ? Math.round(Math.sqrt(v / maxes[c.key]) * 88) : 0;
@@ -215,9 +215,9 @@ const CMP_ROWS = [
   { label: "显存容量 (GB)", get: g => fmtNum(g.mem.size), num: g => g.mem.size },
   { label: "显存类型", get: g => g.mem.type },
   { label: "显存带宽 (GB/s)", get: g => fmtNum(g.mem.bw), num: g => g.mem.bw },
-  { label: "NVLink (GB/s)", get: g => g.ic.nvlink ? `${fmtNum(g.ic.nvlink)}` : "—", num: g => g.ic.nvlink },
-  { label: "NVLink 代际", get: g => g.ic.nvlinkGen ?? "—" },
-  { label: "PCIe", get: g => g.ic.pcie ?? "—" },
+  { label: "NVLink (GB/s)", get: g => g.ic.nvlink ? `${fmtNum(g.ic.nvlink)}` : "-", num: g => g.ic.nvlink },
+  { label: "NVLink 代际", get: g => g.ic.nvlinkGen ?? "-" },
+  { label: "PCIe", get: g => g.ic.pcie ?? "-" },
   { label: "功耗 (W)", get: g => fmtNum(g.tdp), num: g => g.tdp },
   { label: "说明", get: g => `<div style="max-width:220px;white-space:normal;font-size:12px;color:var(--text-dim)">${g.note || ""}</div>` },
 ];
@@ -248,7 +248,7 @@ function renderCards(containerId, filterFn) {
   el.innerHTML = list.map((g, i) => `
     <div class="gpu-card" data-arch="${g.arch}" style="animation-delay:${Math.min(i * 60, 480)}ms">
       <h3>${g.name} ${archTag(g)}${extraTags(g)}</h3>
-      <div class="meta">${g.release} · ${g.process} · ${g.form}</div>
+      <div class="meta"><span>${g.release}</span><span>${g.process}</span><span>${g.form}</span></div>
       <div class="spec-rows">
         <div><span class="k">BF16/FP16</span><span class="v">${fmtNum(g.compute.bf16 ?? g.compute.fp16)} TF</span></div>
         <div><span class="k">FP8</span><span class="v">${fmtNum(g.compute.fp8)} TF</span></div>
@@ -256,8 +256,8 @@ function renderCards(containerId, filterFn) {
         <div><span class="k">INT8</span><span class="v">${fmtNum(g.compute.int8)} TOPS</span></div>
         <div><span class="k">显存</span><span class="v">${g.mem.size} GB ${g.mem.type}</span></div>
         <div><span class="k">带宽</span><span class="v">${fmtNum(g.mem.bw)} GB/s</span></div>
-        <div><span class="k">NVLink</span><span class="v">${g.ic.nvlink ? fmtNum(g.ic.nvlink) + " GB/s" : "—"}</span></div>
-        <div><span class="k">功耗</span><span class="v">${g.tdp != null ? g.tdp + " W" : "—"}</span></div>
+        <div><span class="k">NVLink</span><span class="v">${g.ic.nvlink ? fmtNum(g.ic.nvlink) + " GB/s" : "-"}</span></div>
+        <div><span class="k">功耗</span><span class="v">${g.tdp != null ? g.tdp + " W" : "-"}</span></div>
       </div>
       <div class="note">${g.note || ""}</div>
     </div>
@@ -272,15 +272,15 @@ function renderSystems(containerId, filterFn) {
   el.innerHTML = list.map((s, i) => `
     <div class="gpu-card" data-arch="${s.arch}" style="animation-delay:${Math.min(i * 60, 480)}ms">
       <h3>${s.name} <span class="tag arch-${s.arch}">${ARCHS[s.arch].name}</span></h3>
-      <div class="meta">${s.release} · ${s.form}</div>
+      <div class="meta"><span>${s.release}</span><span>${s.form}</span></div>
       <div class="spec-rows">
         <div><span class="k">GPU</span><span class="v">${s.gpus}</span></div>
         <div><span class="k">CPU</span><span class="v" style="font-size:12px">${s.cpu}</span></div>
         <div><span class="k">总显存</span><span class="v">${s.totalMem}</span></div>
         <div><span class="k">聚合带宽</span><span class="v">${s.memBw}</span></div>
-        <div><span class="k">BF16 训练</span><span class="v">${s.compute.bf16 != null ? s.compute.bf16 + " PF" : "—"}</span></div>
-        <div><span class="k">FP8 训练</span><span class="v">${s.compute.fp8 != null ? s.compute.fp8 + " PF" : "—"}</span></div>
-        <div><span class="k">FP4 推理</span><span class="v">${s.compute.fp4 != null ? s.compute.fp4 + " PF" : "—"}</span></div>
+        <div><span class="k">BF16 训练</span><span class="v">${s.compute.bf16 != null ? s.compute.bf16 + " PF" : "-"}</span></div>
+        <div><span class="k">FP8 训练</span><span class="v">${s.compute.fp8 != null ? s.compute.fp8 + " PF" : "-"}</span></div>
+        <div><span class="k">FP4 推理</span><span class="v">${s.compute.fp4 != null ? s.compute.fp4 + " PF" : "-"}</span></div>
         <div><span class="k">功耗</span><span class="v">${s.power}</span></div>
         <div style="grid-column:1/-1"><span class="k">NVLink 域</span><span class="v" style="font-size:12px">${s.nvlinkDomain}</span></div>
         <div style="grid-column:1/-1"><span class="k">网络</span><span class="v" style="font-size:12px">${s.network}</span></div>
