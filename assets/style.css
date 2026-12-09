@@ -70,7 +70,32 @@ nav.topnav .brand {
   padding: 16px 18px 16px 0;
   margin-right: 10px;
   flex-shrink: 0;
+  text-decoration: none;
 }
+nav.topnav .brand:hover { color: var(--green-dark); text-decoration: none; }
+nav.topnav a.nav-gh {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hi);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: border-color 0.16s, color 0.16s, background 0.16s, transform 0.16s;
+}
+nav.topnav a.nav-gh:hover {
+  border-color: var(--green);
+  color: var(--green-dark);
+  background: rgba(118, 185, 0, 0.10);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+nav.topnav a.nav-gh svg { flex-shrink: 0; }
 nav.topnav a.navlink {
   position: relative;
   display: inline-block;

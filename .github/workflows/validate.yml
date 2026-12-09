@@ -1,0 +1,26 @@
+name: Validate Data & Scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate GPU database schema
+        run: node scripts/validate-data.js
+
+      - name: Syntax check frontend scripts
+        run: |
+          node --check assets/data.js
+          node --check assets/app.js

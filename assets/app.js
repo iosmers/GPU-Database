@@ -18,7 +18,7 @@ const COLS = [
   { key: "membw",   label: "显存带宽",      type: "num",  unit: "GB/s", get: g => g.mem.bw },
   { key: "nvlink",  label: "NVLink",        type: "num",  unit: "GB/s", get: g => g.ic.nvlink },
   { key: "pcie",    label: "PCIe",          type: "str",  get: g => g.ic.pcie, dim: true },
-  { key: "tdp",     label: "功耗",          type: "num",  unit: "W",    get: g => g.tdp },
+  { key: "tdp",     label: "功耗",          type: "num",  unit: "W",    get: g => g.tdp, noBest: true },
 ];
 
 const state = {
@@ -107,7 +107,7 @@ function renderTable() {
       if (c.type === "arch") return `<td>${archTag(g)}</td>`;
       const v = c.get(g);
       if (c.type === "str") return `<td class="${c.dim ? "dim" : ""}">${v ?? "-"}</td>`;
-      const isMax = v != null && v === maxes[c.key] && list.length > 1;
+      const isMax = !c.noBest && v != null && v === maxes[c.key] && list.length > 1;
       // 比例数据条: 开方缩放，避免跨数量级时小值完全不可见
       const p = v != null && maxes[c.key] > 0 ? Math.round(Math.sqrt(v / maxes[c.key]) * 88) : 0;
       return `<td class="num ${isMax ? "best" : v == null ? "dim" : ""}" style="--p:${p}%">${fmtNum(v)}</td>`;
@@ -218,7 +218,7 @@ const CMP_ROWS = [
   { label: "NVLink (GB/s)", get: g => g.ic.nvlink ? `${fmtNum(g.ic.nvlink)}` : "-", num: g => g.ic.nvlink },
   { label: "NVLink 代际", get: g => g.ic.nvlinkGen ?? "-" },
   { label: "PCIe", get: g => g.ic.pcie ?? "-" },
-  { label: "功耗 (W)", get: g => fmtNum(g.tdp), num: g => g.tdp },
+  { label: "功耗 (W)", get: g => fmtNum(g.tdp), num: g => g.tdp, lowerBetter: true },
   { label: "说明", get: g => `<div style="max-width:220px;white-space:normal;font-size:12px;color:var(--text-dim)">${g.note || ""}</div>` },
 ];
 
@@ -230,11 +230,14 @@ function showCompare() {
   table.innerHTML =
     `<thead><tr><th>参数</th>${picked.map(g => `<th>${g.name}</th>`).join("")}</tr></thead>` +
     `<tbody>` + CMP_ROWS.map(r => {
-      let max = null;
-      if (r.num) max = Math.max(...picked.map(g => r.num(g) ?? -Infinity));
+      let best = null;
+      if (r.num) {
+        const vals = picked.map(g => r.num(g)).filter(v => v != null);
+        if (vals.length > 0) best = r.lowerBetter ? Math.min(...vals) : Math.max(...vals);
+      }
       return `<tr><td>${r.label}</td>${picked.map(g => {
-        const isMax = r.num && r.num(g) != null && r.num(g) === max;
-        return `<td class="${isMax ? "best" : ""}">${r.get(g)}</td>`;
+        const isBest = r.num && r.num(g) != null && r.num(g) === best;
+        return `<td class="${isBest ? "best" : ""}">${r.get(g)}</td>`;
       }).join("")}</tr>`;
     }).join("") + `</tbody>`;
   mask.classList.add("show");
@@ -325,6 +328,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if (modal) {
     modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("show"); });
     modal.querySelector(".close").addEventListener("click", () => modal.classList.remove("show"));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.classList.contains("show")) modal.classList.remove("show");
+    });
   }
 
   if (window.PAGE_INIT) window.PAGE_INIT();
