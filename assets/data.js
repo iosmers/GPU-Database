@@ -1,16 +1,50 @@
-// NVIDIA AI GPU 数据库
-// 算力单位: TFLOPS (INT8/INT4/FP4 为 TOPS), 统一取 dense (稠密) 值, 稀疏(sparsity)值为 2 倍
-// 显存带宽: GB/s; NVLink: GB/s (双向聚合); 功耗: W
-// null = 不支持或官方未公布
+// AI 算力硬件与超节点参数数据库 (NVIDIA × 华为昇腾 × 国产主流 AI 芯片)
+// 算力单位: 单卡 TFLOPS (INT8/FP4 为 TOPS / TFLOPS)，整机与超节点为 PFLOPS (1000 PF = 1 EF)
+// 口径规范: 统一取 Dense (稠密) 算力值；启用 2:4 结构化稀疏时通常为 2 倍
+// 显存带宽 / 卡间互联带宽: GB/s (双向聚合)；功耗: W
+// null = 硬件不支持或官方未公开
+
+const VENDORS = {
+  nvidia:    { name: "NVIDIA",   short: "NVIDIA",   group: "nvidia",   origin: "intl" },
+  huawei:    { name: "华为昇腾", short: "华为昇腾", group: "huawei",   origin: "cn" },
+  cambricon: { name: "寒武纪",   short: "寒武纪",   group: "domestic", origin: "cn" },
+  hygon:     { name: "海光",     short: "海光",     group: "domestic", origin: "cn" },
+  metax:     { name: "沐曦",     short: "沐曦",     group: "domestic", origin: "cn" },
+  mthreads:  { name: "摩尔线程", short: "摩尔线程", group: "domestic", origin: "cn" },
+  kunlunxin: { name: "昆仑芯",   short: "昆仑芯",   group: "domestic", origin: "cn" },
+  biren:     { name: "壁仞科技", short: "壁仞",     group: "domestic", origin: "cn" },
+  enflame:   { name: "燧原科技", short: "燧原",     group: "domestic", origin: "cn" },
+  iluvatar:  { name: "天数智芯", short: "天数智芯", group: "domestic", origin: "cn" },
+};
 
 const ARCHS = {
-  volta:     { name: "Volta",     year: 2017 },
-  turing:    { name: "Turing",    year: 2018 },
-  ampere:    { name: "Ampere",    year: 2020 },
-  hopper:    { name: "Hopper",    year: 2022 },
-  ada:       { name: "Ada Lovelace", year: 2022 },
-  blackwell: { name: "Blackwell", year: 2024 },
-  rubin:     { name: "Rubin",     year: 2026 },
+  // NVIDIA
+  volta:         { name: "Volta",          year: 2017, vendor: "nvidia" },
+  turing:        { name: "Turing",         year: 2018, vendor: "nvidia" },
+  ampere:        { name: "Ampere",         year: 2020, vendor: "nvidia" },
+  hopper:        { name: "Hopper",         year: 2022, vendor: "nvidia" },
+  ada:           { name: "Ada Lovelace",   year: 2022, vendor: "nvidia" },
+  blackwell:     { name: "Blackwell",      year: 2024, vendor: "nvidia" },
+  rubin:         { name: "Rubin",          year: 2026, vendor: "nvidia" },
+
+  // 华为昇腾 (Huawei Ascend)
+  "ascend-910":  { name: "昇腾 910 (v1)",   year: 2019, vendor: "huawei" },
+  "ascend-310":  { name: "昇腾 310P",       year: 2021, vendor: "huawei" },
+  "ascend-910b": { name: "昇腾 910B (A2)",  year: 2023, vendor: "huawei" },
+  "ascend-910c": { name: "昇腾 910C (A3)",  year: 2024, vendor: "huawei" },
+  "ascend-950":  { name: "昇腾 950 (A5)",   year: 2026, vendor: "huawei" },
+  "ascend-960":  { name: "昇腾 960 (A6)",   year: 2027, vendor: "huawei" },
+  "ascend-970":  { name: "昇腾 970",        year: 2028, vendor: "huawei" },
+
+  // 国产其他架构
+  mlu:           { name: "寒武纪 MLU",      year: 2022, vendor: "cambricon" },
+  dcu:           { name: "海光 DCU",        year: 2023, vendor: "hygon" },
+  xcore:         { name: "沐曦 XCORE",      year: 2024, vendor: "metax" },
+  musa:          { name: "摩尔线程 MUSA",    year: 2023, vendor: "mthreads" },
+  xpu:           { name: "昆仑芯 XPU",      year: 2021, vendor: "kunlunxin" },
+  br:            { name: "壁仞 BR",         year: 2022, vendor: "biren" },
+  gcu:           { name: "燧原 GCU",        year: 2021, vendor: "enflame" },
+  corex:         { name: "天数智芯 GPGPU",  year: 2021, vendor: "iluvatar" },
 };
 
 const CATS = {
@@ -20,9 +54,9 @@ const CATS = {
 };
 
 const GPUS = [
-  // ===================== Volta / Turing =====================
+  // ===================== NVIDIA · Volta / Turing =====================
   {
-    id: "v100-sxm2-32", name: "V100 32GB SXM2", arch: "volta", cat: "train",
+    id: "v100-sxm2-32", name: "V100 32GB SXM2", vendor: "nvidia", arch: "volta", cat: "train",
     release: "2018-03", process: "TSMC 12nm FFN", form: "SXM2", china: false,
     compute: { fp64: 7.8, fp64tc: null, fp32: 15.7, tf32: null, fp16: 125, bf16: null, fp8: null, fp4: null, int8: null },
     mem: { size: 32, type: "HBM2", bw: 900 },
@@ -31,7 +65,7 @@ const GPUS = [
     note: "第一代 Tensor Core，开启 AI 训练专用硬件时代；FP16 为 Tensor Core 算力",
   },
   {
-    id: "t4", name: "T4", arch: "turing", cat: "infer",
+    id: "t4", name: "T4", vendor: "nvidia", arch: "turing", cat: "infer",
     release: "2018-09", process: "TSMC 12nm FFN", form: "PCIe 半高单槽", china: false,
     compute: { fp64: 0.25, fp64tc: null, fp32: 8.1, tf32: null, fp16: 65, bf16: null, fp8: null, fp4: null, int8: 130 },
     mem: { size: 16, type: "GDDR6", bw: 320 },
@@ -40,9 +74,9 @@ const GPUS = [
     note: "70W 半高卡，云推理部署量最大的经典卡，另支持 INT4 260 TOPS",
   },
 
-  // ===================== Ampere =====================
+  // ===================== NVIDIA · Ampere =====================
   {
-    id: "a100-sxm-40", name: "A100 40GB SXM", arch: "ampere", cat: "train",
+    id: "a100-sxm-40", name: "A100 40GB SXM", vendor: "nvidia", arch: "ampere", cat: "train",
     release: "2020-05", process: "TSMC 7nm", form: "SXM4", china: false,
     compute: { fp64: 9.7, fp64tc: 19.5, fp32: 19.5, tf32: 156, fp16: 312, bf16: 312, fp8: null, fp4: null, int8: 624 },
     mem: { size: 40, type: "HBM2", bw: 1555 },
@@ -51,7 +85,7 @@ const GPUS = [
     note: "首发 TF32 与 MIG (多实例 GPU)，大模型时代前最主流的训练卡",
   },
   {
-    id: "a100-sxm-80", name: "A100 80GB SXM", arch: "ampere", cat: "train",
+    id: "a100-sxm-80", name: "A100 80GB SXM", vendor: "nvidia", arch: "ampere", cat: "train",
     release: "2020-11", process: "TSMC 7nm", form: "SXM4", china: false,
     compute: { fp64: 9.7, fp64tc: 19.5, fp32: 19.5, tf32: 156, fp16: 312, bf16: 312, fp8: null, fp4: null, int8: 624 },
     mem: { size: 80, type: "HBM2e", bw: 2039 },
@@ -60,7 +94,7 @@ const GPUS = [
     note: "80GB HBM2e 版本，GPT-3 时代全球大模型训练的绝对主力",
   },
   {
-    id: "a100-pcie-80", name: "A100 80GB PCIe", arch: "ampere", cat: "train",
+    id: "a100-pcie-80", name: "A100 80GB PCIe", vendor: "nvidia", arch: "ampere", cat: "train",
     release: "2021-06", process: "TSMC 7nm", form: "PCIe 双槽", china: false,
     compute: { fp64: 9.7, fp64tc: 19.5, fp32: 19.5, tf32: 156, fp16: 312, bf16: 312, fp8: null, fp4: null, int8: 624 },
     mem: { size: 80, type: "HBM2e", bw: 1935 },
@@ -69,7 +103,7 @@ const GPUS = [
     note: "PCIe 形态，NVLink 需桥接器且仅限相邻两卡互联",
   },
   {
-    id: "a800-sxm-80", name: "A800 80GB SXM", arch: "ampere", cat: "train",
+    id: "a800-sxm-80", name: "A800 80GB SXM", vendor: "nvidia", arch: "ampere", cat: "train",
     release: "2022-11", process: "TSMC 7nm", form: "SXM4", china: true,
     compute: { fp64: 9.7, fp64tc: 19.5, fp32: 19.5, tf32: 156, fp16: 312, bf16: 312, fp8: null, fp4: null, int8: 624 },
     mem: { size: 80, type: "HBM2e", bw: 2039 },
@@ -78,7 +112,7 @@ const GPUS = [
     note: "A100 中国特供版：算力/显存不变，NVLink 由 600 降至 400 GB/s 以符合出口管制",
   },
   {
-    id: "a30", name: "A30", arch: "ampere", cat: "infer",
+    id: "a30", name: "A30", vendor: "nvidia", arch: "ampere", cat: "infer",
     release: "2021-04", process: "TSMC 7nm", form: "PCIe 双槽", china: false,
     compute: { fp64: 5.2, fp64tc: 10.3, fp32: 10.3, tf32: 82, fp16: 165, bf16: 165, fp8: null, fp4: null, int8: 330 },
     mem: { size: 24, type: "HBM2", bw: 933 },
@@ -87,7 +121,7 @@ const GPUS = [
     note: "约半张 A100 的推理卡，支持 MIG，带 HBM2 的低功耗选项",
   },
   {
-    id: "a10", name: "A10", arch: "ampere", cat: "infer",
+    id: "a10", name: "A10", vendor: "nvidia", arch: "ampere", cat: "infer",
     release: "2021-04", process: "SEC 8nm", form: "PCIe 单槽", china: false,
     compute: { fp64: null, fp64tc: null, fp32: 31.2, tf32: 62.5, fp16: 125, bf16: 125, fp8: null, fp4: null, int8: 250 },
     mem: { size: 24, type: "GDDR6", bw: 600 },
@@ -96,7 +130,7 @@ const GPUS = [
     note: "GA102 核心的图形+推理混合卡，云厂商 VDI/中小模型推理常见",
   },
   {
-    id: "a40", name: "A40", arch: "ampere", cat: "infer",
+    id: "a40", name: "A40", vendor: "nvidia", arch: "ampere", cat: "infer",
     release: "2020-10", process: "SEC 8nm", form: "PCIe 双槽", china: false,
     compute: { fp64: null, fp64tc: null, fp32: 37.4, tf32: 74.8, fp16: 149.7, bf16: 149.7, fp8: null, fp4: null, int8: 299 },
     mem: { size: 48, type: "GDDR6", bw: 696 },
@@ -105,9 +139,9 @@ const GPUS = [
     note: "48GB 大显存图形/渲染/推理卡，L40 的前代",
   },
 
-  // ===================== Hopper =====================
+  // ===================== NVIDIA · Hopper =====================
   {
-    id: "h100-sxm", name: "H100 SXM", arch: "hopper", cat: "train",
+    id: "h100-sxm", name: "H100 SXM", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2022-09", process: "TSMC 4N", form: "SXM5", china: false,
     compute: { fp64: 34, fp64tc: 67, fp32: 67, tf32: 494.5, fp16: 989.5, bf16: 989.5, fp8: 1979, fp4: null, int8: 1979 },
     mem: { size: 80, type: "HBM3", bw: 3352 },
@@ -116,7 +150,7 @@ const GPUS = [
     note: "首发 Transformer Engine (FP8)，ChatGPT 后大模型军备竞赛的核心硬件",
   },
   {
-    id: "h100-pcie", name: "H100 PCIe", arch: "hopper", cat: "train",
+    id: "h100-pcie", name: "H100 PCIe", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2022-09", process: "TSMC 4N", form: "PCIe 双槽", china: false,
     compute: { fp64: 26, fp64tc: 51, fp32: 51, tf32: 378, fp16: 756.5, bf16: 756.5, fp8: 1513, fp4: null, int8: 1513 },
     mem: { size: 80, type: "HBM2e", bw: 2000 },
@@ -125,7 +159,7 @@ const GPUS = [
     note: "PCIe 形态降频版，适合标准服务器改造",
   },
   {
-    id: "h100-nvl", name: "H100 NVL", arch: "hopper", cat: "train",
+    id: "h100-nvl", name: "H100 NVL", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2023-03", process: "TSMC 4N", form: "PCIe 双槽", china: false,
     compute: { fp64: 30, fp64tc: 60, fp32: 60, tf32: 417.5, fp16: 835.5, bf16: 835.5, fp8: 1671, fp4: null, int8: 1671 },
     mem: { size: 94, type: "HBM3", bw: 3938 },
@@ -134,7 +168,7 @@ const GPUS = [
     note: "94GB HBM3 满血显存的 PCIe 版，为 LLM 推理设计",
   },
   {
-    id: "h800-sxm", name: "H800 SXM", arch: "hopper", cat: "train",
+    id: "h800-sxm", name: "H800 SXM", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2023-03", process: "TSMC 4N", form: "SXM5", china: true,
     compute: { fp64: 1, fp64tc: 1, fp32: 67, tf32: 494.5, fp16: 989.5, bf16: 989.5, fp8: 1979, fp4: null, int8: 1979 },
     mem: { size: 80, type: "HBM3", bw: 3352 },
@@ -143,7 +177,7 @@ const GPUS = [
     note: "H100 中国特供版：FP64 砍至 1 TFLOPS、NVLink 降至 400 GB/s；DeepSeek-V3 训练用卡",
   },
   {
-    id: "h200-sxm", name: "H200 SXM", arch: "hopper", cat: "train",
+    id: "h200-sxm", name: "H200 SXM", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2024-03", process: "TSMC 4N", form: "SXM5", china: false,
     compute: { fp64: 34, fp64tc: 67, fp32: 67, tf32: 494.5, fp16: 989.5, bf16: 989.5, fp8: 1979, fp4: null, int8: 1979 },
     mem: { size: 141, type: "HBM3e", bw: 4800 },
@@ -152,7 +186,7 @@ const GPUS = [
     note: "算力与 H100 相同，首发 HBM3e：容量 +76%、带宽 +43%，专攻长上下文推理；2025-12 获批对华出口（逐案审批）",
   },
   {
-    id: "h200-nvl", name: "H200 NVL", arch: "hopper", cat: "train",
+    id: "h200-nvl", name: "H200 NVL", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2024-11", process: "TSMC 4N", form: "PCIe 双槽", china: false,
     compute: { fp64: 30, fp64tc: 60, fp32: 60, tf32: 417.5, fp16: 835.5, bf16: 835.5, fp8: 1671, fp4: null, int8: 1671 },
     mem: { size: 141, type: "HBM3e", bw: 4800 },
@@ -161,7 +195,7 @@ const GPUS = [
     note: "141GB HBM3e 的 PCIe 版本，最多 4 卡 NVLink 桥接",
   },
   {
-    id: "h20", name: "H20 (96GB HBM3)", arch: "hopper", cat: "train",
+    id: "h20", name: "H20 (96GB HBM3)", vendor: "nvidia", arch: "hopper", cat: "train",
     release: "2024-Q1", process: "TSMC 4N", form: "SXM5", china: true,
     compute: { fp64: 1, fp64tc: 1, fp32: 44, tf32: 74, fp16: 148, bf16: 148, fp8: 296, fp4: null, int8: 296 },
     mem: { size: 96, type: "HBM3", bw: 4000 },
@@ -170,9 +204,9 @@ const GPUS = [
     note: "中国特供：算力仅 H100 的 ~15%，但保留完整 NVLink 900 GB/s 和 4TB/s 大带宽显存，推理性价比高；2025-04 被禁售，同年 7 月恢复许可",
   },
 
-  // ===================== Ada Lovelace =====================
+  // ===================== NVIDIA · Ada Lovelace =====================
   {
-    id: "l4", name: "L4", arch: "ada", cat: "infer",
+    id: "l4", name: "L4", vendor: "nvidia", arch: "ada", cat: "infer",
     release: "2023-03", process: "TSMC 4N", form: "PCIe 半高单槽", china: false,
     compute: { fp64: null, fp64tc: null, fp32: 30.3, tf32: 60, fp16: 121, bf16: 121, fp8: 242, fp4: null, int8: 242 },
     mem: { size: 24, type: "GDDR6", bw: 300 },
@@ -181,7 +215,7 @@ const GPUS = [
     note: "T4 接班人：72W 半高卡，视频处理与轻量推理",
   },
   {
-    id: "l40s", name: "L40S", arch: "ada", cat: "infer",
+    id: "l40s", name: "L40S", vendor: "nvidia", arch: "ada", cat: "infer",
     release: "2023-08", process: "TSMC 4N", form: "PCIe 双槽", china: false,
     compute: { fp64: null, fp64tc: null, fp32: 91.6, tf32: 183, fp16: 366, bf16: 366, fp8: 733, fp4: null, int8: 733 },
     mem: { size: 48, type: "GDDR6", bw: 864 },
@@ -190,7 +224,7 @@ const GPUS = [
     note: "AD102 满血推理卡，FP8 算力接近 H100 PCIe 的一半，无 NVLink，性价比高",
   },
   {
-    id: "l40", name: "L40", arch: "ada", cat: "infer",
+    id: "l40", name: "L40", vendor: "nvidia", arch: "ada", cat: "infer",
     release: "2022-10", process: "TSMC 4N", form: "PCIe 双槽", china: false,
     compute: { fp64: null, fp64tc: null, fp32: 90.5, tf32: 90.5, fp16: 181, bf16: 181, fp8: 362, fp4: null, int8: 362 },
     mem: { size: 48, type: "GDDR6", bw: 864 },
@@ -199,7 +233,7 @@ const GPUS = [
     note: "面向图形/渲染为主，Tensor 算力为 L40S 的一半",
   },
   {
-    id: "l20", name: "L20", arch: "ada", cat: "infer",
+    id: "l20", name: "L20", vendor: "nvidia", arch: "ada", cat: "infer",
     release: "2023-11", process: "TSMC 4N", form: "PCIe 双槽", china: true,
     compute: { fp64: null, fp64tc: null, fp32: 59.8, tf32: 59.8, fp16: 119.5, bf16: 119.5, fp8: 239, fp4: null, int8: 239 },
     mem: { size: 48, type: "GDDR6", bw: 864 },
@@ -208,7 +242,7 @@ const GPUS = [
     note: "L40S 中国特供版：算力约为 L40S 的 2/3，显存规格不变",
   },
   {
-    id: "l2", name: "L2", arch: "ada", cat: "infer",
+    id: "l2", name: "L2", vendor: "nvidia", arch: "ada", cat: "infer",
     release: "2023-11", process: "TSMC 4N", form: "PCIe 半高单槽", china: true,
     compute: { fp64: null, fp64tc: null, fp32: 24.1, tf32: 24.1, fp16: 48.3, bf16: 48.3, fp8: 96.5, fp4: null, int8: 96.5 },
     mem: { size: 24, type: "GDDR6", bw: 300 },
@@ -217,7 +251,7 @@ const GPUS = [
     note: "L4 中国特供版，边缘/轻量推理",
   },
   {
-    id: "rtx4090", name: "GeForce RTX 4090", arch: "ada", cat: "consumer",
+    id: "rtx4090", name: "GeForce RTX 4090", vendor: "nvidia", arch: "ada", cat: "consumer",
     release: "2022-10", process: "TSMC 4N", form: "PCIe 三槽", china: false,
     compute: { fp64: 1.3, fp64tc: null, fp32: 82.6, tf32: 82.6, fp16: 165, bf16: 165, fp8: 330, fp4: null, int8: 330 },
     mem: { size: 24, type: "GDDR6X", bw: 1008 },
@@ -226,9 +260,9 @@ const GPUS = [
     note: "产业界广泛用于中小模型推理/微调的消费卡；对中国禁售后出现 4090D 降规版",
   },
 
-  // ===================== Blackwell (数据中心) =====================
+  // ===================== NVIDIA · Blackwell =====================
   {
-    id: "b100", name: "B100", arch: "blackwell", cat: "train",
+    id: "b100", name: "B100", vendor: "nvidia", arch: "blackwell", cat: "train",
     release: "2024-03", process: "TSMC 4NP (双 die)", form: "SXM6 (HGX)", china: false,
     compute: { fp64: 30, fp64tc: 30, fp32: 60, tf32: 900, fp16: 1750, bf16: 1750, fp8: 3500, fp4: 7000, int8: 3500 },
     mem: { size: 192, type: "HBM3e", bw: 8000 },
@@ -237,7 +271,7 @@ const GPUS = [
     note: "Blackwell 首发低功耗版 (兼容 H100 风冷机型)，实际出货很少，被 B200 取代",
   },
   {
-    id: "b200", name: "B200", arch: "blackwell", cat: "train",
+    id: "b200", name: "B200", vendor: "nvidia", arch: "blackwell", cat: "train",
     release: "2024-Q4", process: "TSMC 4NP (双 die)", form: "SXM6 (HGX)", china: false,
     compute: { fp64: 40, fp64tc: 40, fp32: 80, tf32: 1100, fp16: 2250, bf16: 2250, fp8: 4500, fp4: 9000, int8: 4500 },
     mem: { size: 192, type: "HBM3e", bw: 8000 },
@@ -246,7 +280,7 @@ const GPUS = [
     note: "双 die 合封 (208B 晶体管)，首发 FP4 精度与第二代 Transformer Engine",
   },
   {
-    id: "gb200", name: "GB200 超级芯片", arch: "blackwell", cat: "train",
+    id: "gb200", name: "GB200 超级芯片", vendor: "nvidia", arch: "blackwell", cat: "train",
     release: "2024-Q4", process: "TSMC 4NP", form: "Superchip (2 GPU + 1 CPU)", china: false,
     compute: { fp64: 80, fp64tc: 80, fp32: 160, tf32: 2500, fp16: 5000, bf16: 5000, fp8: 10000, fp4: 20000, int8: 10000 },
     mem: { size: 384, type: "HBM3e + 480GB LPDDR5X", bw: 16000 },
@@ -255,7 +289,7 @@ const GPUS = [
     note: "2× B200 (1200W 满血版) + 1× Grace CPU (72 核 Arm)，GB200 NVL72 的基本单元",
   },
   {
-    id: "b300", name: "B300 (Blackwell Ultra)", arch: "blackwell", cat: "train",
+    id: "b300", name: "B300 (Blackwell Ultra)", vendor: "nvidia", arch: "blackwell", cat: "train",
     release: "2025-H2", process: "TSMC 4NP (双 die)", form: "SXM6 (HGX)", china: false,
     compute: { fp64: 1.4, fp64tc: 1.4, fp32: 80, tf32: 1250, fp16: 2500, bf16: 2500, fp8: 5000, fp4: 15000, int8: null },
     mem: { size: 288, type: "HBM3e", bw: 8000 },
@@ -264,7 +298,7 @@ const GPUS = [
     note: "FP4 稠密算力提升至 15 PFLOPS (B200 的 1.67×)，显存增至 288GB (12-Hi)；FP64/INT8 大幅缩减，晶体管全面让位给 NVFP4",
   },
   {
-    id: "b30a", name: "B30A", arch: "blackwell", cat: "train", china: true, future: true,
+    id: "b30a", name: "B30A", vendor: "nvidia", arch: "blackwell", cat: "train", china: true, future: true,
     release: "待获批", process: "TSMC 4NP (单 die)", form: "SXM (单芯片模组)",
     compute: { fp64: null, fp64tc: null, fp32: null, tf32: 940, fp16: 1880, bf16: 1880, fp8: 3750, fp4: 7500, int8: null },
     mem: { size: 144, type: "HBM3e", bw: 4000 },
@@ -273,7 +307,7 @@ const GPUS = [
     note: "为中国市场设计的单 die Blackwell Ultra (约 B300 的一半)：算力约为 H20 的 6×，截至 2026-07 尚未获得美国出口许可，参数来自媒体报道",
   },
   {
-    id: "rtx5090", name: "GeForce RTX 5090", arch: "blackwell", cat: "consumer",
+    id: "rtx5090", name: "GeForce RTX 5090", vendor: "nvidia", arch: "blackwell", cat: "consumer",
     release: "2025-01", process: "TSMC 4NP", form: "PCIe 双槽", china: false,
     compute: { fp64: 1.6, fp64tc: null, fp32: 104.8, tf32: 104.8, fp16: 209.5, bf16: 209.5, fp8: 838, fp4: 1676, int8: 838 },
     mem: { size: 32, type: "GDDR7", bw: 1792 },
@@ -282,7 +316,7 @@ const GPUS = [
     note: "消费旗舰，首发 GDDR7 与消费级 FP4（官方 3352 AI TOPS = FP4 稀疏值）；FP16 为 FP32 累加口径；对中国禁售，另有 5090D",
   },
   {
-    id: "rtxpro6000", name: "RTX PRO 6000 Blackwell", arch: "blackwell", cat: "consumer",
+    id: "rtxpro6000", name: "RTX PRO 6000 Blackwell", vendor: "nvidia", arch: "blackwell", cat: "consumer",
     release: "2025-04", process: "TSMC 4NP", form: "PCIe 双槽", china: false,
     compute: { fp64: 2, fp64tc: null, fp32: 126, tf32: 126, fp16: 252, bf16: 252, fp8: 1008, fp4: 2016, int8: 1008 },
     mem: { size: 96, type: "GDDR7 (ECC)", bw: 1792 },
@@ -291,9 +325,9 @@ const GPUS = [
     note: "GB202 满血工作站/服务器卡（官方 4000 AI TOPS = FP4 稀疏值），96GB ECC 大显存，分 Workstation / Max-Q / Server 三版；中国市场有 6000D 降规版",
   },
 
-  // ===================== Rubin =====================
+  // ===================== NVIDIA · Rubin =====================
   {
-    id: "vr200", name: "Rubin GPU (VR200)", arch: "rubin", cat: "train", future: true,
+    id: "vr200", name: "Rubin GPU (VR200)", vendor: "nvidia", arch: "rubin", cat: "train", future: true,
     release: "2026-H2", process: "TSMC 3nm (双 die + I/O die)", form: "SXM7 (Oberon)", china: false,
     compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: 16700, fp4: 50000, int8: null },
     mem: { size: 288, type: "HBM4", bw: 13000 },
@@ -302,7 +336,7 @@ const GPUS = [
     note: "50 PF FP4 / ~16.7 PF FP8 (B300 的 3.3× / 1.6×)，288GB HBM4 (部分报道称带宽已上调至 20+ TB/s)，与 Vera CPU (88 核 Arm, 176 线程) 配对",
   },
   {
-    id: "rubin-cpx", name: "Rubin CPX", arch: "rubin", cat: "infer", future: true,
+    id: "rubin-cpx", name: "Rubin CPX", vendor: "nvidia", arch: "rubin", cat: "infer", future: true,
     release: "2026-H2", process: "TSMC 3nm (单 die)", form: "PCIe / 专用板卡", china: false,
     compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: null, fp4: 30000, int8: null },
     mem: { size: 128, type: "GDDR7", bw: 2000 },
@@ -311,7 +345,7 @@ const GPUS = [
     note: "首款专为长上下文 prefill 阶段设计的 GPU：算力密集、用 GDDR7 降低成本，与 VR200 组成分离式推理；NVL144 CPX 整柜达 8 EF NVFP4",
   },
   {
-    id: "rubin-ultra", name: "Rubin Ultra", arch: "rubin", cat: "train", future: true,
+    id: "rubin-ultra", name: "Rubin Ultra", vendor: "nvidia", arch: "rubin", cat: "train", future: true,
     release: "2027-H2", process: "TSMC 3nm (四 die)", form: "SXM8 (Kyber)", china: false,
     compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: 25000, fp4: 100000, int8: null },
     mem: { size: 1024, type: "HBM4e", bw: 32000 },
@@ -319,78 +353,420 @@ const GPUS = [
     tdp: 3600,
     note: "四 reticle die 合封 + 1TB HBM4e，NVL576 机柜的核心，2027 下半年",
   },
+
+  // ===================== 华为昇腾 (Huawei Ascend) =====================
+  {
+    id: "ascend-910a", name: "Ascend 910A", vendor: "huawei", arch: "ascend-910", cat: "train",
+    release: "2019-08", process: "TSMC 7nm+ EUV", form: "模组 (Atlas 900)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 256, bf16: null, fp8: null, fp4: null, int8: 512 },
+    mem: { size: 32, type: "HBM2", bw: 1200 },
+    ic: { nvlink: 180, nvlinkGen: "HCCS 1.0 (3×30GB/s 双向)", pcie: "PCIe 4.0" },
+    tdp: 310,
+    note: "华为首代达芬奇 (Da Vinci v1) 云端训练芯片，32 核 AI Core，奠定 CANN 与昇腾集群生态基座",
+  },
+  {
+    id: "ascend-310p", name: "Ascend 310P (Atlas 300I Pro)", vendor: "huawei", arch: "ascend-310", cat: "infer",
+    release: "2021-05", process: "FinFET 先进工艺", form: "PCIe 半高单槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 70, bf16: null, fp8: null, fp4: null, int8: 140 },
+    mem: { size: 24, type: "LPDDR4X", bw: 204.8 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 4.0" },
+    tdp: 72,
+    note: "72W 轻量推理与视频分析标卡，对标 T4/L4；同芯片 Atlas 300V Pro 视频分析卡提供 48GB 显存",
+  },
+  {
+    id: "atlas-300i-duo", name: "Atlas 300I Duo (双芯 310P)", vendor: "huawei", arch: "ascend-310", cat: "infer",
+    release: "2023-06", process: "双 Ascend 310P 集成", form: "PCIe 全高单槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 140, bf16: null, fp8: null, fp4: null, int8: 280 },
+    mem: { size: 96, type: "LPDDR4X (ECC)", bw: 408 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 4.0" },
+    tdp: 150,
+    note: "双 310P 集成 96GB 大显存推理卡，150W 功耗高性价比部署中小参数 LLM 推理与多路高清解码",
+  },
+  {
+    id: "ascend-910b4", name: "Ascend 910B4 (A2 32GB)", vendor: "huawei", arch: "ascend-910b", cat: "infer",
+    release: "2023-08", process: "国产 7nm (Da Vinci v2)", form: "PCIe / 模组 (Atlas 300I/800I A2)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 280, bf16: 280, fp8: null, fp4: null, int8: 560 },
+    mem: { size: 32, type: "HBM2e", bw: 800 },
+    ic: { nvlink: 392, nvlinkGen: "HCCS (8卡模组)", pcie: "PCIe 4.0" },
+    tdp: 300,
+    note: "910B 推理/入门档位 (20 AI Core)，广泛用于 Atlas 300I A2 标卡及 800I A2 企业级推理服务器",
+  },
+  {
+    id: "ascend-910b3", name: "Ascend 910B3 (A2 64GB)", vendor: "huawei", arch: "ascend-910b", cat: "train",
+    release: "2023-08", process: "国产 7nm (Da Vinci v2)", form: "模组 (Atlas 800T/800I A2)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 313, bf16: 313, fp8: null, fp4: null, int8: 626 },
+    mem: { size: 64, type: "HBM2e", bw: 1200 },
+    ic: { nvlink: 392, nvlinkGen: "HCCS", pcie: "PCIe 4.0" },
+    tdp: 350,
+    note: "910B 中档主力版本 (20 AI Core + 64GB HBM2e)，FP16/BF16 稠密算力对齐 NVIDIA A100 (312 TF)",
+  },
+  {
+    id: "ascend-910b2", name: "Ascend 910B2 (A2 64GB)", vendor: "huawei", arch: "ascend-910b", cat: "train",
+    release: "2023-08", process: "国产 7nm (Da Vinci v2)", form: "模组 (Atlas 800T A2)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 376, bf16: 376, fp8: null, fp4: null, int8: 752 },
+    mem: { size: 64, type: "HBM2e", bw: 1600 },
+    ic: { nvlink: 392, nvlinkGen: "HCCS", pcie: "PCIe 4.0" },
+    tdp: 400,
+    note: "国内大模型智算中心出货量最大的昇腾主力规格 (24 AI Core)，Atlas 800T A2 八卡整机 3.0 PF BF16",
+  },
+  {
+    id: "ascend-910b1", name: "Ascend 910B1 (A2 满血)", vendor: "huawei", arch: "ascend-910b", cat: "train",
+    release: "2023-08", process: "国产 7nm (Da Vinci v2)", form: "模组 (Atlas 800T A2)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 400, bf16: 400, fp8: null, fp4: null, int8: 800 },
+    mem: { size: 64, type: "HBM2e", bw: 1600 },
+    ic: { nvlink: 392, nvlinkGen: "HCCS", pcie: "PCIe 4.0" },
+    tdp: 400,
+    note: "910B 最高频满血档位 (24 AI Core)，400 TF BF16 / 800 TOPS INT8，单卡稠密算力超越 A100/A800",
+  },
+  {
+    id: "ascend-910c", name: "Ascend 910C (A3 双 Die)", vendor: "huawei", arch: "ascend-910c", cat: "train",
+    release: "2024-H2", process: "国产 7nm (双 die 合封)", form: "OAM 模组 (Atlas 800T/900 A3)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 800, bf16: 800, fp8: null, fp4: null, int8: 1600 },
+    mem: { size: 128, type: "HBM2e", bw: 3200 },
+    ic: { nvlink: 784, nvlinkGen: "UnifiedBus / HCCS (双向 D2D)", pcie: "PCIe 5.0" },
+    tdp: 600,
+    note: "双 910B 级 die 合封，容量与显存带宽翻倍至 128GB / 3.2 TB/s；CloudMatrix 384 (Atlas 900 A3) 超节点核心芯片（整机折合 ~750–800 TF BF16）",
+  },
+  {
+    id: "ascend-950pr", name: "Ascend 950PR (Atlas 350)", vendor: "huawei", arch: "ascend-950", cat: "infer",
+    release: "2026-Q1", process: "国产先进工艺 (SIMD+SIMT)", form: "PCIe 标卡 (Atlas 350) / 模组", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 500, bf16: 500, fp8: 1000, fp4: 2000, int8: null },
+    mem: { size: 128, type: "HiBL 1.0 (自研 HBM)", bw: 1600 },
+    ic: { nvlink: 2000, nvlinkGen: "灵衢 UnifiedBus 2.0", pcie: "PCIe 5.0" },
+    tdp: 600,
+    note: "PD 分离 Prefill 与推荐专用芯（与 Rubin CPX 同思路）：首发自研低成本 HBM HiBL 1.0，支持 FP8/MXFP8/HiF8/MXFP4；HC 2025 满血规格 128GB/1.6 TB/s/2 PF FP4，Atlas 350 商用标卡版为 112GB/1.4 TB/s/1.56 PF FP4 (600W)",
+  },
+  {
+    id: "ascend-950dt", name: "Ascend 950DT (A5)", vendor: "huawei", arch: "ascend-950", cat: "train",
+    release: "2026-Q4", process: "国产先进工艺 (SIMD+SIMT)", form: "液冷模组 (Atlas 950 / 850)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 500, bf16: 500, fp8: 1000, fp4: 2000, int8: null },
+    mem: { size: 144, type: "HiZQ 2.0 (自研 HBM)", bw: 4000 },
+    ic: { nvlink: 2000, nvlinkGen: "灵衢 UnifiedBus 2.0", pcie: "UB / PCIe 5.0" },
+    tdp: null,
+    note: "面向训练与 Decode 的 A5 旗舰芯：SIMD+SIMT 新同构 + 自研 HiZQ 2.0 (144GB/4 TB/s) + UBMEM 对称共享内存；Atlas 950 SuperPoD 64 卡单柜实标 31.1 PF BF16 / 58.8 PF FP8 / 114.1 PF FP4，整柜 ~100 kW（行业估算单模组 ~900W）",
+  },
+  {
+    id: "ascend-960dt", name: "Ascend 960DT (A6)", vendor: "huawei", arch: "ascend-960", cat: "train", future: true,
+    release: "2027-Q1", process: "国产先进工艺 (Chiplet)", form: "液冷正交模组 (Atlas 960E)", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: 2000, fp4: 4000, int8: null },
+    mem: { size: 288, type: "自研 HBM", bw: 9600 },
+    ic: { nvlink: 2200, nvlinkGen: "灵衢 UB + Hi-ONE NPO", pcie: null },
+    tdp: null,
+    note: "HC 2026 宣布提前三季度至 2027-Q1 就绪：算力、显存容量 (288GB)、显存带宽 (9.6 TB/s) 全面倍增，首发自研 HiF4 精度，支撑 Atlas 960E NPO 光电超节点",
+  },
+  {
+    id: "ascend-960pr", name: "Ascend 960PR (A6)", vendor: "huawei", arch: "ascend-960", cat: "infer", future: true,
+    release: "2027-Q3", process: "国产先进工艺 (Chiplet)", form: "标卡 / 推理模组", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: 2000, fp4: 8000, int8: null },
+    mem: { size: 192, type: "自研 HBM", bw: 2400 },
+    ic: { nvlink: 2200, nvlinkGen: "灵衢 UnifiedBus", pcie: null },
+    tdp: null,
+    note: "HC 2026 宣布提前至 2027-Q3 就绪：面向超长上下文 Prefill 与推荐的高算密推理芯，HiF4/FP4 算力飙升至 8 PFLOPS",
+  },
+  {
+    id: "ascend-970", name: "Ascend 970", vendor: "huawei", arch: "ascend-970", cat: "train", future: true,
+    release: "2028-Q4", process: "国产下一代工艺", form: "超节点液冷模组", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: null, bf16: null, fp8: 4000, fp4: 8000, int8: null },
+    mem: { size: 288, type: "自研下一代 HBM", bw: 14400 },
+    ic: { nvlink: 4000, nvlinkGen: "灵衢 UnifiedBus 3.0", pcie: null },
+    tdp: null,
+    note: "HC 2025/2026 官方路线图：遵循“一年一代、算力翻番”，FP8/FP4 达 4 PF / 8 PF，显存带宽 14.4 TB/s，互联带宽翻倍至 4 TB/s（路线图另有 2029 年 Ascend 980）",
+  },
+
+  // ===================== 国产其他主流 AI 加速卡 (公开资料) =====================
+  {
+    id: "cambricon-mlu370-x8", name: "寒武纪 思元 370-X8", vendor: "cambricon", arch: "mlu", cat: "infer",
+    release: "2022-03", process: "7nm (双芯四芯粒 Chiplet)", form: "PCIe 双槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 24, tf32: null, fp16: 96, bf16: 96, fp8: null, fp4: null, int8: 256 },
+    mem: { size: 48, type: "LPDDR5", bw: 614.4 },
+    ic: { nvlink: 200, nvlinkGen: "MLU-Link (4 ports)", pcie: "PCIe 4.0" },
+    tdp: 250,
+    note: "寒武纪第三代训推一体双芯卡，国内首发 LPDDR5 云端 AI 加速方案，支持 8 卡 MLU-Link 互联与 8K 视频编解码",
+  },
+  {
+    id: "cambricon-mlu590", name: "寒武纪 思元 590 (MLU590)", vendor: "cambricon", arch: "mlu", cat: "train",
+    release: "2023-Q4", process: "7nm (MLUarch05 Chiplet)", form: "OAM / PCIe 加速卡", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 314, bf16: 314, fp8: null, fp4: null, int8: 512 },
+    mem: { size: 96, type: "HBM2e", bw: 2760 },
+    ic: { nvlink: null, nvlinkGen: "MLU-Link (支持, 带宽未公开)", pcie: "PCIe 5.0" },
+    tdp: 350,
+    note: "寒武纪云端大模型主力旗舰，96GB HBM2e + 2.76 TB/s 大带宽对标 A100，在互联网大厂大模型训推中规模部署（公开资料另见 FP16 256~314 TF 口径）",
+  },
+  {
+    id: "hygon-k100-ai", name: "海光 DCU 深算二号 (K100-AI)", vendor: "hygon", arch: "dcu", cat: "train",
+    release: "2023-09", process: "7nm (自研 GPGPU)", form: "PCIe 双槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 49, tf32: 96, fp16: 196, bf16: 196, fp8: null, fp4: null, int8: 392 },
+    mem: { size: 64, type: "HBM2e", bw: 896 },
+    ic: { nvlink: null, nvlinkGen: "片间高速互联 (带宽未公开)", pcie: "PCIe 4.0" },
+    tdp: 350,
+    note: "深算二号 AI 增强版，类 CUDA/ROCm 生态 (DTK 软件栈) 迁移成本极低，针对 Transformer Attention 优化，广泛应用于国央企与运营商智算中心",
+  },
+  {
+    id: "metax-c500", name: "沐曦 曦云 C500", vendor: "metax", arch: "xcore", cat: "train",
+    release: "2024-02", process: "7nm (XCORE GPGPU)", form: "PCIe 双槽 / OAM", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 30, tf32: 120, fp16: 240, bf16: 240, fp8: null, fp4: null, int8: 480 },
+    mem: { size: 64, type: "HBM2e", bw: 1600 },
+    ic: { nvlink: null, nvlinkGen: "MetaXLink (支持 8 卡全互联)", pcie: "PCIe 5.0" },
+    tdp: 350,
+    note: "沐曦主力通用 GPU，全自研 XCORE 架构 + MXMACA 类 CUDA 软件栈；PCIe 版 350W / OAM 版 450W",
+  },
+  {
+    id: "metax-c550", name: "沐曦 曦云 C550", vendor: "metax", arch: "xcore", cat: "train",
+    release: "2024-H2", process: "7nm (XCORE GPGPU)", form: "OAM 模组", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 36, tf32: 140, fp16: 280, bf16: 280, fp8: null, fp4: null, int8: 560 },
+    mem: { size: 64, type: "HBM2e", bw: 1800 },
+    ic: { nvlink: 896, nvlinkGen: "MetaXLink", pcie: "PCIe 5.0" },
+    tdp: 450,
+    note: "C500 性能强化版，896 GB/s MetaXLink 互联带宽接近 H100 NVLink 4；下一代全链路国产旗舰曦云 C600 已升级至 144GB HBM3e 与原生 FP8（峰值算力未公开）",
+  },
+  {
+    id: "mtt-s4000", name: "摩尔线程 MTT S4000", vendor: "mthreads", arch: "musa", cat: "train",
+    release: "2023-12", process: "7nm (MUSA 三代 曲院)", form: "PCIe 双槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 25, tf32: 50, fp16: 100, bf16: 100, fp8: null, fp4: null, int8: 200 },
+    mem: { size: 48, type: "GDDR6", bw: 768 },
+    ic: { nvlink: 240, nvlinkGen: "MTLink 1.0", pcie: "PCIe 5.0" },
+    tdp: 450,
+    note: "全功能 GPU（兼顾图形渲染与 AI 训推），配套 MUSA 软件栈与 Torch-MUSA，支撑夸娥千卡智算集群",
+  },
+  {
+    id: "mtt-s5000", name: "摩尔线程 MTT S5000", vendor: "mthreads", arch: "musa", cat: "train",
+    release: "2024-H2", process: "MUSA 四代 平湖", form: "OAM / 服务器加速卡", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 100, tf32: null, fp16: 400, bf16: 400, fp8: 1000, fp4: null, int8: 800 },
+    mem: { size: 80, type: "HBM", bw: 1600 },
+    ic: { nvlink: 784, nvlinkGen: "MTLink 2.0", pcie: "PCIe 5.0" },
+    tdp: 450,
+    note: "国内首批硬件原生支持 FP8 稠密 1,000 TFLOPS 的全功能 GPU，80GB 显存 + 784 GB/s MTLink 2.0，支撑夸娥 (KUAE) 万卡智算集群",
+  },
+  {
+    id: "kunlunxin-r200-8f", name: "昆仑芯 R200-8F (2代)", vendor: "kunlunxin", arch: "xpu", cat: "infer",
+    release: "2021-08", process: "7nm (XPU-R 架构)", form: "PCIe 单槽 / 双槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 32, tf32: null, fp16: 128, bf16: null, fp8: null, fp4: null, int8: 256 },
+    mem: { size: 32, type: "GDDR6", bw: 512 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 4.0" },
+    tdp: 150,
+    note: "百度昆仑芯第二代云端推理主力卡，150W 低功耗广泛部署于搜索、推荐与智能云推理业务",
+  },
+  {
+    id: "kunlunxin-p800", name: "昆仑芯 P800 (3代)", vendor: "kunlunxin", arch: "xpu", cat: "train",
+    release: "2024-H2", process: "7nm (XPU-P 架构)", form: "OAM 模组 / PCIe", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: null, tf32: null, fp16: 345, bf16: 345, fp8: null, fp4: null, int8: 690 },
+    mem: { size: 96, type: "HBM3", bw: 2400 },
+    ic: { nvlink: 600, nvlinkGen: "XPU-Link", pcie: "PCIe 5.0" },
+    tdp: 400,
+    note: "百度第三代旗舰训推卡，96GB HBM3 + 2.4 TB/s 显存带宽 + 600 GB/s XPU-Link，已点亮三万卡集群并作为天池超节点核心（公开 INT8 峰值另见 1,280 TOPS 口径）",
+  },
+  {
+    id: "biren-br100", name: "壁仞 壁砺 BR100", vendor: "biren", arch: "br", cat: "train",
+    release: "2022-08", process: "TSMC 7nm (双 die CoWoS)", form: "OAM 模组", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 256, tf32: 512, fp16: 1024, bf16: 1024, fp8: null, fp4: null, int8: 2048 },
+    mem: { size: 64, type: "HBM2e", bw: 2300 },
+    ic: { nvlink: 512, nvlinkGen: "BirenLink (8 ports)", pcie: "PCIe 5.0 (CXL)" },
+    tdp: 550,
+    note: "Hot Chips 34 发布的国产首个千 T 级 (1 PFLOPS BF16 稠密) 通用 GPU，77B 晶体管双芯 Chiplet；另有单 die PCIe 版 BR104 (512 TF BF16 / 32GB / 300W)",
+  },
+  {
+    id: "enflame-t20", name: "燧原 云燧 T20", vendor: "enflame", arch: "gcu", cat: "train",
+    release: "2021-07", process: "12nm / 2.5D 封装 (GCU 2.0)", form: "OAM / PCIe 双槽", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 40, tf32: 160, fp16: 128, bf16: 128, fp8: null, fp4: null, int8: 320 },
+    mem: { size: 32, type: "HBM2e", bw: 1600 },
+    ic: { nvlink: null, nvlinkGen: "ESL 互联 (多卡集群)", pcie: "PCIe 4.0" },
+    tdp: 300,
+    note: "燧原第二代云端训练卡（邃思 2.0），国产较早支持 TF32 与 HBM2e；新一代推理主力云燧 S60 (300W PCIe 5.0) 已大规模落地 vLLM-GCU 推理集群（底层峰值参数未公开）",
+  },
+  {
+    id: "iluvatar-bi-v150", name: "天数智芯 天垓 150 (BI-V150)", vendor: "iluvatar", arch: "corex", cat: "train",
+    release: "2024-Q1", process: "7nm (2.5D CoWoS GPGPU)", form: "PCIe 双槽 / OAM", china: false,
+    compute: { fp64: null, fp64tc: null, fp32: 37, tf32: null, fp16: 147, bf16: 147, fp8: null, fp4: null, int8: 295 },
+    mem: { size: 64, type: "HBM2e", bw: 1600 },
+    ic: { nvlink: 64, nvlinkGen: "IxLink 片间互联", pcie: "PCIe 4.0" },
+    tdp: 350,
+    note: "天垓 100 (32GB HBM2 / 250W) 的 64GB HBM2e 大显存升级版，全自研 GPGPU 兼容 PyTorch/DeepSpeed 生态，公开口径 INT8 可达 295~384 TOPS",
+  },
 ];
 
 // ===================== 整机 / 超节点系统 =====================
+// compute 单位: PFLOPS (Dense)，1,000 PF = 1 EF
+// metrics: 便于可视化图表与超节点归一化横向对比的结构化指标
 const SYSTEMS = [
+  // ---------- NVIDIA 整机与 NVL 超节点 ----------
   {
-    id: "dgx-a100", name: "DGX A100", arch: "ampere",
+    id: "dgx-a100", name: "DGX A100", vendor: "nvidia", arch: "ampere", supernode: false,
     release: "2020-05", gpus: "8× A100 80GB SXM", cpu: "2× AMD EPYC 7742 (128 核)",
     totalMem: "640 GB HBM2e", memBw: "16.3 TB/s",
     compute: { bf16: 2.5, fp8: null, fp4: null },
     nvlinkDomain: "8 GPU (6× NVSwitch, 600 GB/s/GPU)",
     network: "8× ConnectX-6 200Gb HDR IB",
     power: "6.5 kW", form: "6U 风冷",
+    metrics: { chips: 8, hbmTB: 0.64, memBwTBs: 16.3, scaleUpTBs: 4.8, powerKW: 6.5, racks: 0.15 },
     note: "大模型时代的标准训练积木",
   },
   {
-    id: "dgx-h100", name: "DGX H100 / H200", arch: "hopper",
+    id: "dgx-h100", name: "DGX H100 / H200", vendor: "nvidia", arch: "hopper", supernode: false,
     release: "2022-09", gpus: "8× H100 / H200 SXM", cpu: "2× Intel Xeon 8480C (112 核)",
     totalMem: "640 GB HBM3 / 1128 GB HBM3e", memBw: "26.8 / 38.4 TB/s",
     compute: { bf16: 8, fp8: 16, fp4: null },
     nvlinkDomain: "8 GPU (4× NVSwitch 3, 900 GB/s/GPU)",
     network: "8× ConnectX-7 400Gb NDR IB",
     power: "10.2 kW", form: "8U 风冷",
-    note: "全球 AI 数据中心 2023-2025 的绝对主力机型",
+    metrics: { chips: 8, hbmTB: 1.13, memBwTBs: 38.4, scaleUpTBs: 7.2, powerKW: 10.2, racks: 0.2 },
+    note: "全球 AI 数据中心 2023–2025 的绝对主力机型",
   },
   {
-    id: "hgx-b200", name: "HGX B200 / DGX B200", arch: "blackwell",
+    id: "hgx-b200", name: "HGX B200 / DGX B200", vendor: "nvidia", arch: "blackwell", supernode: false,
     release: "2024-Q4", gpus: "8× B200 SXM", cpu: "2× Intel Xeon (DGX)",
     totalMem: "1.5 TB HBM3e", memBw: "64 TB/s",
     compute: { bf16: 18, fp8: 36, fp4: 72 },
     nvlinkDomain: "8 GPU (NVLink 5, 1.8 TB/s/GPU)",
     network: "8× ConnectX-7 400Gb / BlueField-3",
     power: "~14.3 kW", form: "10U 风冷",
+    metrics: { chips: 8, hbmTB: 1.5, memBwTBs: 64, scaleUpTBs: 14.4, powerKW: 14.3, racks: 0.25 },
     note: "x86 生态的 Blackwell 标准机，风冷可部署",
   },
   {
-    id: "gb200-nvl72", name: "GB200 NVL72", arch: "blackwell",
+    id: "gb200-nvl72", name: "GB200 NVL72", vendor: "nvidia", arch: "blackwell", supernode: true, highlight: true,
     release: "2024-Q4", gpus: "72× B200 + 36× Grace CPU", cpu: "36× Grace (2592 Arm 核)",
     totalMem: "13.5 TB HBM3e + 17 TB LPDDR5X", memBw: "576 TB/s",
     compute: { bf16: 180, fp8: 360, fp4: 720 },
-    nvlinkDomain: "72 GPU 单一 NVLink 域 (9× NVSwitch tray, 聚合 130 TB/s)",
+    nvlinkDomain: "72 GPU 单一 NVLink 5 铜缆域 (9× NVSwitch tray, 聚合 130 TB/s)",
     network: "ConnectX-7/800G Quantum-X800 IB 或 Spectrum-X",
-    power: "~120 kW", form: "整机柜液冷 (Oberon)",
+    power: "~120 kW", form: "整机柜液冷 (Oberon, 1 柜)",
+    metrics: { chips: 72, hbmTB: 13.5, memBwTBs: 576, scaleUpTBs: 130, powerKW: 120, racks: 1 },
     note: "首个机柜级 NVLink 超节点：72 卡如同一张巨型 GPU，万亿参数推理性能 30× HGX H100",
   },
   {
-    id: "gb300-nvl72", name: "GB300 NVL72", arch: "blackwell",
+    id: "gb300-nvl72", name: "GB300 NVL72", vendor: "nvidia", arch: "blackwell", supernode: true,
     release: "2025-H2", gpus: "72× B300 + 36× Grace CPU", cpu: "36× Grace (2592 Arm 核)",
     totalMem: "~20.7 TB HBM3e + 17 TB LPDDR5X", memBw: "576 TB/s",
     compute: { bf16: 180, fp8: 360, fp4: 1080 },
-    nvlinkDomain: "72 GPU 单一 NVLink 域 (聚合 130 TB/s)",
+    nvlinkDomain: "72 GPU 单一 NVLink 5 铜缆域 (聚合 130 TB/s)",
     network: "ConnectX-8 800Gb / Quantum-X800",
-    power: "~135 kW", form: "整机柜液冷 (Oberon)",
-    note: "Blackwell Ultra 机柜：FP4 稠密算力 +50%，显存 +50%，面向推理时代",
+    power: "~135 kW", form: "整机柜液冷 (Oberon, 1 柜)",
+    metrics: { chips: 72, hbmTB: 20.7, memBwTBs: 576, scaleUpTBs: 130, powerKW: 135, racks: 1 },
+    note: "Blackwell Ultra 机柜：FP4 稠密算力 +50%、HBM 显存 +50%，全面面向推理时代",
   },
   {
-    id: "vr-nvl144", name: "Vera Rubin NVL144", arch: "rubin",
+    id: "vr-nvl144", name: "Vera Rubin NVL144", vendor: "nvidia", arch: "rubin", supernode: true, future: true, highlight: true,
     release: "2026-H2", gpus: "72× Rubin (144 die) + 36× Vera CPU", cpu: "36× Vera (88 定制 Arm 核/颗, SMT ×2)",
     totalMem: "20.7 TB HBM4 (共 75 TB 快存)", memBw: "936 TB/s",
     compute: { bf16: null, fp8: 1200, fp4: 3600 },
-    nvlinkDomain: "NVLink 6, 聚合 260 TB/s",
+    nvlinkDomain: "NVLink 6 铜缆背板域 (聚合 260 TB/s)",
     network: "ConnectX-9 1.6Tb (聚合 28.8 TB/s)",
-    power: "~130 kW", form: "整机柜液冷 (Oberon 3代)",
+    power: "~130 kW", form: "整机柜液冷 (Oberon 3 代, 1 柜)",
+    metrics: { chips: 72, hbmTB: 20.7, memBwTBs: 936, scaleUpTBs: 260, powerKW: 130, racks: 1 },
     note: "FP4 推理 3.6 EFLOPS (GB300 NVL72 的 3.3×)、FP8 训练 1.2 EFLOPS；另有加配 144× Rubin CPX 的 NVL144 CPX 版本 (8 EF NVFP4, 100 TB 快存)",
   },
   {
-    id: "rubin-ultra-nvl576", name: "Rubin Ultra NVL576", arch: "rubin",
-    release: "2027-H2", gpus: "144× Rubin Ultra (576 die) + Vera CPU", cpu: "Vera",
-    totalMem: "147 TB HBM4e + 365 TB 总快存", memBw: "4600 TB/s",
+    id: "rubin-ultra-nvl576", name: "Rubin Ultra NVL576", vendor: "nvidia", arch: "rubin", supernode: true, future: true, highlight: true,
+    release: "2027-H2", gpus: "144× Rubin Ultra (576 die) + Vera CPU", cpu: "36× Vera CPU",
+    totalMem: "147 TB HBM4e + 365 TB 总快存", memBw: "4,600 TB/s",
     compute: { bf16: null, fp8: 5000, fp4: 15000 },
-    nvlinkDomain: "NVLink 7, 聚合 1.5 PB/s",
-    network: "1.6Tb ConnectX-9",
-    power: "~600 kW", form: "Kyber 整机柜液冷",
-    note: "FP4 推理 15 EFLOPS，相当于 GB300 NVL72 的 14×，2027 下半年",
+    nvlinkDomain: "NVLink 7 正交背板域 (聚合 1.5 PB/s)",
+    network: "1.6Tb ConnectX-9 / Spectrum-X Photonics",
+    power: "~600 kW", form: "Kyber 整机柜液冷 (1 柜)",
+    metrics: { chips: 144, hbmTB: 147, memBwTBs: 4600, scaleUpTBs: 1500, powerKW: 600, racks: 1 },
+    note: "FP4 推理 15 EFLOPS，相当于 GB300 NVL72 的 14×，单柜功耗跃升至 600 kW 级",
+  },
+
+  // ---------- 华为昇腾 整机与超节点 (Atlas SuperPoD 系列) ----------
+  {
+    id: "atlas-800t-a2", name: "Atlas 800T A2", vendor: "huawei", arch: "ascend-910b", supernode: false,
+    release: "2023-08", gpus: "8× Ascend 910B (64GB)", cpu: "4× 鲲鹏 920",
+    totalMem: "512 GB HBM2e", memBw: "12.8 TB/s",
+    compute: { bf16: 3.0, fp8: null, fp4: null },
+    nvlinkDomain: "8 NPU 全互联 (HCCS 392 GB/s/卡)",
+    network: "8× 200GE RoCE 参数面直出",
+    power: "~5.6 kW", form: "4U 风冷",
+    metrics: { chips: 8, hbmTB: 0.5, memBwTBs: 12.8, scaleUpTBs: 3.1, powerKW: 5.6, racks: 0.1 },
+    note: "国内部署量最大的昇腾标准 8 卡训练机（910B1 满血可达 3.2 PF BF16），对标 DGX A100；同系列另有推理机 Atlas 800I A2",
+  },
+  {
+    id: "atlas-800t-a3", name: "Atlas 800T A3", vendor: "huawei", arch: "ascend-910c", supernode: false,
+    release: "2024-H2", gpus: "8× Ascend 910C (128GB)", cpu: "4× 鲲鹏 920",
+    totalMem: "1 TB HBM2e", memBw: "25.6 TB/s",
+    compute: { bf16: 6.0, fp8: null, fp4: null },
+    nvlinkDomain: "8 NPU 全互联 (D2D/UB 784 GB/s/卡, 1:1 无收敛)",
+    network: "8× 400GE QSFP-DD RoCE 直出",
+    power: "~10 kW", form: "10U 风冷 (可无损扩展超节点)",
+    metrics: { chips: 8, hbmTB: 1.0, memBwTBs: 25.6, scaleUpTBs: 6.3, powerKW: 10, racks: 0.25 },
+    note: "昇腾 A3 标准风冷单机，单机 6.0 PF FP16 / 12 POPS INT8，对标 DGX H100，并支持多机拼装为超节点",
+  },
+  {
+    id: "atlas-900-a3-cm384", name: "Atlas 900 A3 SuperPoD (CloudMatrix 384)", vendor: "huawei", arch: "ascend-910c", supernode: true, highlight: true,
+    release: "2025-Q1", gpus: "384× Ascend 910C (768 die)", cpu: "192× 鲲鹏 920",
+    totalMem: "49.2 TB HBM2e (~48-49 TB)", memBw: "1,229 TB/s (1.23 PB/s)",
+    compute: { bf16: 300, fp8: null, fp4: null },
+    nvlinkDomain: "384 NPU 全光无收敛 UnifiedBus 域 (UB 392 GB/s/卡 聚合 150.5 TB/s; D2D 784 GB/s/卡, 单跳 ~200ns)",
+    network: "L1/L2 全光交换平面 (800G/400G LPO) + 76.8 Tbps RoCE 水平扩展",
+    power: "~559 kW", form: "16 机柜 (12 液冷计算柜 + 4 交换柜)",
+    metrics: { chips: 384, hbmTB: 49.2, memBwTBs: 1229, scaleUpTBs: 150.5, powerKW: 559, racks: 16 },
+    note: "华为首个大规模商用全光超节点！以 384 卡大互联域对冲单卡制程差距：BF16 总算力 (300 PF) 与总 HBM (49.2 TB) 达 GB200 NVL72 的 1.67× 与 3.6×，代价是 ~4.6× 功耗与 16 柜占地",
+  },
+  {
+    id: "atlas-850e", name: "Atlas 850E 企业风冷超节点 (最高 1024 卡)", vendor: "huawei", arch: "ascend-950", supernode: true,
+    release: "2026-Q3", gpus: "单机 8× 至 1,024× Ascend 950 (128 台互联)", cpu: "鲲鹏 950 系列",
+    totalMem: "单机 ~1.15 TB / 满配 ~147 TB 自研 HBM", memBw: "满配 ~4,096 TB/s (4.1 PB/s)",
+    compute: { bf16: 512, fp8: 1024, fp4: 2048 },
+    nvlinkDomain: "最高 1,024 NPU 灵衢风冷超节点域 (按 1,024 卡满配口径)",
+    network: "灵衢 UnifiedBus + 企业以太/RoCE 扩展",
+    power: "标准风冷 IDC 机房直部署 (VCE 相变散热)", form: "企业级风冷超节点服务器 (免液冷改造)",
+    metrics: { chips: 1024, hbmTB: 147, memBwTBs: 4096, scaleUpTBs: 1720, powerKW: null, racks: null },
+    note: "业界首个免液冷改造的企业级风冷超节点：依托自研 VCE 相变散热与灵衢互联，8 卡起步弹性扩展至 1,024 卡（表中算力与显存按满配 1,024 卡计；单台 8 卡为 8 PF FP8 / 16 PF FP4）",
+  },
+  {
+    id: "atlas-950-64", name: "Atlas 950 SuperPoD (64卡基础计算柜)", vendor: "huawei", arch: "ascend-950", supernode: true,
+    release: "2026-Q4", gpus: "64× Ascend 950DT", cpu: "16× 鲲鹏 950 (最高 96 核/颗)",
+    totalMem: "9.2 TB HiZQ 2.0 (单柜)", memBw: "256 TB/s",
+    compute: { bf16: 31.1, fp8: 58.8, fp4: 114.1 },
+    nvlinkDomain: "64 NPU 灵衢 UB 2.0 单柜互联 (双向 1.68 TB/s/卡, 聚合 107.5 TB/s)",
+    network: "跨柜 UB-Mesh 无收敛扩展至 1,024 / 8,192 卡",
+    power: "~100 kW", form: "单机柜全液冷 (最小超节点单元, 1 柜)",
+    metrics: { chips: 64, hbmTB: 9.2, memBwTBs: 256, scaleUpTBs: 107.5, powerKW: 100, racks: 1 },
+    note: "hiascend 官方单柜规格：单柜 100 kW 直接对标单柜 NVL72 密度，可模块化拼装为 1,024 卡标准超节点 (16 计算柜+4 互联柜, 256 TB 统一编址内存, 1 EF FP8 / 2 EF FP4) 或 8,192 卡满配",
+  },
+  {
+    id: "atlas-950-8192", name: "Atlas 950 SuperPoD (8192卡满配)", vendor: "huawei", arch: "ascend-950", supernode: true, highlight: true,
+    release: "2026-Q4", gpus: "8,192× Ascend 950DT", cpu: "2,048× 鲲鹏 950",
+    totalMem: "1,152 TB (1.15 PB) 自研 HBM", memBw: "32,768 TB/s (32.8 PB/s)",
+    compute: { bf16: 4000, fp8: 8000, fp4: 16000 },
+    nvlinkDomain: "8,192 NPU 单一灵衢 UB 2.0 / UB-Mesh 全光域 (聚合 16.3 PB/s, RTT ~2.1–3μs)",
+    network: "UBoE / RoCE 水平扩展，Atlas 950 SuperCluster 可达 52.4 万卡",
+    power: "~12.8+ MW (160 机柜规模)", form: "160 机柜全液冷 (~1,000 m²)",
+    metrics: { chips: 8192, hbmTB: 1152, memBwTBs: 32768, scaleUpTBs: 16300, powerKW: 12800, racks: 160 },
+    note: "全球最大规模商用灵衢全光超节点之一：8,192 颗 NPU 构成单一全局统一编址巨型计算机，总互联带宽 16.3 PB/s 超过全球互联网峰值流量；支持 64 / 1,024 / 8,192 卡三级弹性扩展",
+  },
+  {
+    id: "atlas-960e-npo", name: "Atlas 960E SuperPoD (4096卡 NPO)", vendor: "huawei", arch: "ascend-960", supernode: true, future: true, highlight: true,
+    release: "2027-Q1", gpus: "4,096× Ascend 960DT", cpu: "鲲鹏下一代 CPU",
+    totalMem: "1,024 TB (1 PB) 自研 HBM", memBw: "~39,322 TB/s (~39.3 PB/s)",
+    compute: { bf16: null, fp8: 8000, fp4: 16000 },
+    nvlinkDomain: "4,096 NPU 灵衢全光 + 5,500× Hi-ONE NPO 近封装光引擎 (7.2T/引擎, 聚合 ~9 PB/s)",
+    network: "二层 CLOS 四平面可达 51.2 万卡，多轨道拓扑可达 100 万卡集群",
+    power: "较传统可插拔光模块仅互联即降耗 >550 kW", form: "全液冷正交架构 + NPO 光电合封",
+    metrics: { chips: 4096, hbmTB: 1024, memBwTBs: 39322, scaleUpTBs: 9011, powerKW: null, racks: null },
+    note: "HC 2026 重磅首发！全球首个量产 NPO（近封装光学）超节点，5,500 颗内置光源 7.2T Hi-ONE 光引擎替代 4.8 万颗 800G 光模块，MTBF 翻倍、可用度 99.8%，面向十万亿参数大模型",
+  },
+  {
+    id: "atlas-960-15488", name: "Atlas 960 SuperPoD (15488卡满配)", vendor: "huawei", arch: "ascend-960", supernode: true, future: true,
+    release: "2027-Q4", gpus: "15,488× Ascend 960", cpu: "鲲鹏下一代 CPU",
+    totalMem: "4,460 TB (4.46 PB) 自研 HBM", memBw: "~148.7 PB/s (理论峰值)",
+    compute: { bf16: null, fp8: 30000, fp4: 60000 },
+    nvlinkDomain: "15,488 NPU 单一灵衢全光超节点域 (聚合 34 PB/s)",
+    network: "UBoE / 多轨道组网，Atlas 960 SuperCluster 突破 100 万卡规模",
+    power: "多兆瓦级超算数据中心供电", form: "~220 机柜全液冷 (~2,200 m²)",
+    metrics: { chips: 15488, hbmTB: 4460, memBwTBs: 148685, scaleUpTBs: 34000, powerKW: null, racks: 220 },
+    note: "华为超节点路线图旗舰上限：15,488 卡单一互联域，30 EF FP8 / 60 EF FP4 与 4.46 PB 统一显存，直接支撑十万亿+参数模型与百万卡级 SuperCluster",
+  },
+
+  // ---------- 国产其他代表性超节点 ----------
+  {
+    id: "kunlunxin-tianchi-512", name: "百度昆仑芯 天池 512 超节点", vendor: "kunlunxin", arch: "xpu", supernode: true,
+    release: "2026-H2", gpus: "512× 昆仑芯 P800 / M 系列", cpu: "多路服务器 CPU",
+    totalMem: "~49.2 TB HBM3 (按 96GB/卡参考)", memBw: "~1,229 TB/s",
+    compute: { bf16: 176.6, fp8: null, fp4: null },
+    nvlinkDomain: "512 卡全互联超节点域 (XPU-Link 升级，互联带宽提升 4×)",
+    network: "百度百舸 AI 异构计算平台 + RoCE 集群扩展",
+    power: "多机柜液冷供电 (官方未公开精确功耗)", form: "多机柜超节点集群 (另有天池 256 推理版)",
+    metrics: { chips: 512, hbmTB: 49.2, memBwTBs: 1229, scaleUpTBs: 307, powerKW: null, racks: null },
+    note: "除华为外最具代表性的国产自研超节点：单超节点 512 卡全互联即可支撑万亿参数模型训练；同系列天池 256 聚焦高吞吐推理（算力/显存按 P800 96GB 口径参考，2026 年起演进至 M100）",
   },
 ];

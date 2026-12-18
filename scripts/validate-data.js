@@ -8,6 +8,8 @@ const vm = require("vm");
 const DATA_PATH = path.resolve(__dirname, "..", "assets", "data.js");
 const COMPUTE_KEYS = ["fp64", "fp64tc", "fp32", "tf32", "fp16", "bf16", "fp8", "fp4", "int8"];
 const SYS_COMPUTE_KEYS = ["bf16", "fp8", "fp4"];
+const SYS_METRIC_KEYS = ["chips", "hbmTB", "memBwTBs", "scaleUpTBs", "powerKW", "racks"];
+const VALID_GROUPS = new Set(["nvidia", "huawei", "domestic"]);
 
 const errors = [];
 
@@ -28,7 +30,7 @@ function loadData() {
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(
-    `${source}\n;globalThis.__EXPORT__ = { ARCHS, CATS, GPUS, SYSTEMS };`,
+    `${source}\n;globalThis.__EXPORT__ = { VENDORS, ARCHS, CATS, GPUS, SYSTEMS };`,
     sandbox,
     { filename: "assets/data.js" }
   );
@@ -44,20 +46,36 @@ function validate() {
     process.exit(1);
   }
 
-  const { ARCHS, CATS, GPUS, SYSTEMS } = data;
+  const { VENDORS, ARCHS, CATS, GPUS, SYSTEMS } = data;
 
+  if (!VENDORS || typeof VENDORS !== "object") err("VENDORS 必须是非空对象");
   if (!ARCHS || typeof ARCHS !== "object") err("ARCHS 必须是非空对象");
   if (!CATS || typeof CATS !== "object") err("CATS 必须是非空对象");
   if (!Array.isArray(GPUS) || GPUS.length === 0) err("GPUS 必须是非空数组");
   if (!Array.isArray(SYSTEMS) || SYSTEMS.length === 0) err("SYSTEMS 必须是非空数组");
 
-  if (errors.length > 0) return finish();
+  if (errors.length > 0) return finish(data);
+
+  // Validate VENDORS
+  for (const [key, val] of Object.entries(VENDORS)) {
+    if (!val || !isNonEmptyString(val.name)) err(`VENDORS.${key}.name 必须是非空字符串`);
+    if (!val || !isNonEmptyString(val.short)) err(`VENDORS.${key}.short 必须是非空字符串`);
+    if (!val || !VALID_GROUPS.has(val.group)) {
+      err(`VENDORS.${key}.group 必须是 nvidia / huawei / domestic 之一`);
+    }
+    if (!val || !["intl", "cn"].includes(val.origin)) {
+      err(`VENDORS.${key}.origin 必须是 intl 或 cn`);
+    }
+  }
 
   // Validate ARCHS
   for (const [key, val] of Object.entries(ARCHS)) {
     if (!val || !isNonEmptyString(val.name)) err(`ARCHS.${key}.name 必须是非空字符串`);
     if (!val || typeof val.year !== "number" || !Number.isInteger(val.year)) {
       err(`ARCHS.${key}.year 必须是整数年份`);
+    }
+    if (val && val.vendor !== undefined && !(val.vendor in VENDORS)) {
+      err(`ARCHS.${key}.vendor "${val.vendor}" 未在 VENDORS 中定义`);
     }
   }
 
@@ -87,6 +105,7 @@ function validate() {
       if (!isNonEmptyString(g[field])) err(`${label}: 缺少或无效的 ${field}`);
     }
 
+    if (!(g.vendor in VENDORS)) err(`${label}: vendor "${g.vendor}" 未在 VENDORS 中定义`);
     if (!(g.arch in ARCHS)) err(`${label}: arch "${g.arch}" 未在 ARCHS 中定义`);
     if (!(g.cat in CATS)) err(`${label}: cat "${g.cat}" 未在 CATS 中定义`);
     if (typeof g.china !== "boolean") err(`${label}: china 必须是 boolean`);
@@ -159,7 +178,14 @@ function validate() {
       sysIds.add(s.id);
     }
 
+    if (!(s.vendor in VENDORS)) err(`${label}: vendor "${s.vendor}" 未在 VENDORS 中定义`);
     if (!(s.arch in ARCHS)) err(`${label}: arch "${s.arch}" 未在 ARCHS 中定义`);
+    if (s.supernode !== undefined && typeof s.supernode !== "boolean") {
+      err(`${label}: supernode 存在时必须是 boolean`);
+    }
+    if (s.future !== undefined && typeof s.future !== "boolean") {
+      err(`${label}: future 存在时必须是 boolean`);
+    }
 
     for (const field of [
       "name", "release", "gpus", "cpu", "totalMem", "memBw",
@@ -179,6 +205,20 @@ function validate() {
         }
       }
     }
+
+    if (s.metrics !== undefined) {
+      if (!s.metrics || typeof s.metrics !== "object") {
+        err(`${label}: metrics 必须是对象`);
+      } else {
+        for (const k of SYS_METRIC_KEYS) {
+          if (!(k in s.metrics)) {
+            err(`${label}: metrics 缺少字段 "${k}"`);
+          } else if (!isPositiveNumOrNull(s.metrics[k])) {
+            err(`${label}: metrics.${k} 必须是正数或 null`);
+          }
+        }
+      }
+    }
   });
 
   return finish(data);
@@ -191,11 +231,15 @@ function finish(data) {
     process.exit(1);
   }
 
+  const nvCount = data.GPUS.filter(g => data.VENDORS[g.vendor].group === "nvidia").length;
+  const hwCount = data.GPUS.filter(g => data.VENDORS[g.vendor].group === "huawei").length;
+  const domCount = data.GPUS.filter(g => data.VENDORS[g.vendor].group === "domestic").length;
   const chinaCount = data.GPUS.filter(g => g.china).length;
   const futureCount = data.GPUS.filter(g => g.future).length;
+  const superCount = data.SYSTEMS.filter(s => s.supernode).length;
   console.log(
-    `✅ 数据校验通过：${data.GPUS.length} 款 GPU（含 ${chinaCount} 款中国特供、${futureCount} 款未上市），` +
-    `${Object.keys(data.ARCHS).length} 代架构，${data.SYSTEMS.length} 套整机 / 超节点系统。`
+    `✅ 数据校验通过：${data.GPUS.length} 款芯片（NVIDIA ${nvCount} / 华为昇腾 ${hwCount} / 国产其他 ${domCount}；含 ${chinaCount} 款特供、${futureCount} 款未上市），` +
+    `${Object.keys(data.VENDORS).length} 家厂商，${Object.keys(data.ARCHS).length} 个架构，${data.SYSTEMS.length} 套整机与超节点（含 ${superCount} 套超节点）。`
   );
 }
 

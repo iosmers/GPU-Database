@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>华为昇腾 & 超节点专页 · GPU-Database</title>
+<meta name="description" content="华为昇腾 Ascend 910A / 910B / 910C / 950PR / 950DT / 960 / 970 单卡参数与 Atlas 900 A3 CloudMatrix 384 / Atlas 950 / Atlas 960E NPO 超节点全景对比。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%23cf0a2c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-huawei">
+
+<nav class="topnav">
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei active" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <span class="nav-sep" aria-hidden="true"></span>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Huawei Ascend · SuperPoD &amp; UnifiedBus</span>
+  <h1>华为昇腾 <span class="accent-hw">芯片全景与超节点 (SuperPoD)</span></h1>
+  <p class="sub">面对先进制程外部约束，华为昇腾走出一条截然不同的系统工程路线：单芯片从 <b>910B (A2) → 910C (A3 双 Die) → 950PR/DT (A5, SIMD+SIMT + 自研 HBM) → 960/970</b> 保持「一年一代、算力翻番」；系统级以自研<b>灵衢 (UnifiedBus)</b> 全光直连与 <b>Hi-ONE NPO 近封装光引擎</b> 构建 <b>384 → 8,192 → 15,488 卡</b> 单一统一编址超节点，以「以网强算、以规模换密度」对标 NVIDIA NVL 机柜。</p>
+  <div class="hero-stats" id="hero-stats" data-custom="true"></div>
+</header>
+
+<main>
+  <!-- 1. 路线图时间轴 -->
+  <section class="block accent-hw">
+    <h2>昇腾芯片与超节点演进路线 (2019 → 2028)</h2>
+    <p class="desc">覆盖已大规模商用的 <b>910B / 910C / CloudMatrix 384 / Atlas 950</b>，以及华为全联接大会 (HC 2025 / HC 2026) 官方公布的 <b>Atlas 960E NPO / Ascend 960 / 970</b> 路线图。</p>
+    <div class="timeline-strip">
+      <div class="tl-node">
+        <div class="tl-year">2019 – 2023</div>
+        <h4>910A → 310P → 910B (A2)</h4>
+        <ul>
+          <li>Da Vinci v1/v2 达芬奇架构</li>
+          <li>910B1 达 400 TF BF16 / 64GB HBM2e</li>
+          <li>Atlas 800T A2 8卡 HCCS 392 GB/s</li>
+          <li>奠定 CANN 与国内大模型训练基座</li>
+        </ul>
+      </div>
+      <div class="tl-node">
+        <div class="tl-year">2024 – 2025</div>
+        <h4>910C (A3) &amp; CloudMatrix 384</h4>
+        <ul>
+          <li>双 Die 合封：800 TF BF16 / 128GB / 3.2 TB/s</li>
+          <li>Atlas 900 A3 SuperPoD 384 卡全光互联</li>
+          <li>300 PF BF16 / 49.2 TB HBM / 16 机柜</li>
+          <li>正式开启「全光超节点」范式</li>
+        </ul>
+      </div>
+      <div class="tl-node">
+        <div class="tl-year">2026 · 当前主力</div>
+        <h4>950PR / 950DT (A5) &amp; Atlas 950</h4>
+        <ul>
+          <li>SIMD+SIMT 同构 + 自研 HiBL 1.0 / HiZQ 2.0</li>
+          <li>原生 FP8/MXFP8/HiF8 (1 PF) 与 MXFP4 (2 PF)</li>
+          <li>灵衢 UB 2.0 (2 TB/s/卡) + UBMEM 共享内存</li>
+          <li>Atlas 950 支持 64 / 1,024 / 8,192 卡 (16 EF FP4)</li>
+          <li>Atlas 850E 首创免液冷改造风冷超节点</li>
+        </ul>
+      </div>
+      <div class="tl-node future">
+        <div class="tl-year">2027 · 提前上市</div>
+        <h4>960DT / 960PR &amp; Atlas 960E NPO</h4>
+        <ul>
+          <li>HC 2026 宣布 960DT 提前三季度至 27Q1</li>
+          <li>288GB / 9.6 TB/s，首发自研 HiF4 精度</li>
+          <li>全球首个量产 NPO 超节点 (5,500× 7.2T Hi-ONE)</li>
+          <li>Atlas 960E 4,096 卡 1 PB HBM，降耗 &gt;550 kW</li>
+          <li>满配 Atlas 960 达 15,488 卡 / 60 EF FP4</li>
+        </ul>
+      </div>
+      <div class="tl-node future">
+        <div class="tl-year">2028 – 2029</div>
+        <h4>Ascend 970 → 980</h4>
+        <ul>
+          <li>970：4 PF FP8 / 8 PF FP4 / 14.4 TB/s 带宽</li>
+          <li>灵衢 UB 3.0 单卡互联跃升至 4 TB/s</li>
+          <li>百万卡级 SuperCluster 多轨道组网</li>
+          <li>支撑十万亿+参数与 Agentic AI 基础设施</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 四大核心技术创新 -->
+  <section class="block accent-hw">
+    <h2>核心架构突破拆解</h2>
+    <div class="insight-grid">
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">Interconnect · 灵衢 UnifiedBus</div>
+        <h3>全局统一内存编址 &amp; UB-Mesh 全光直连</h3>
+        <p>将华为 30 年通信积累注入处理器互联协议：<b>UB 2.0</b> 提供 <b>UBMEM（同步加载/存储直访）</b> 与 <b>URMA（异步远程内存访问）</b> 双入口，把数千张 NPU 抽象为单一全局内存池，跨柜 RTT 低至 <b>2.1–3 μs</b>，彻底改写大模型 AllReduce / MoE AllToAll 通信上限。</p>
+        <span class="metric-pill">UB 2.0: 2 TB/s/卡 · Atlas 950 聚合 16.3 PB/s</span>
+      </div>
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">Optics · Hi-ONE NPO 光引擎</div>
+        <h3>全球首个量产近封装光学 (NPO) 超节点</h3>
+        <p>HC 2026 发布的 <b>Atlas 960E</b> 引入业界唯一内置光源的 <b>7.2T Hi-ONE NPO 光引擎</b>，用 <b>5,500 颗</b> 光引擎替代传统 <b>48,000 颗 800G 可插拔光模块</b>，仅互联部分即降低功耗 <b>&gt;550 kW</b>，系统 MTBF 翻倍，可用度达 <b>99.8%</b>。</p>
+        <span class="metric-pill">7.2T/引擎 · 省电 &gt;550 kW · 99.8% 可用度</span>
+      </div>
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">Memory &amp; PD Disaggregation · 自研 HBM + 双芯分化</div>
+        <h3>HiBL 1.0 / HiZQ 2.0 与 PR/DT 推理分工</h3>
+        <p>Ascend 950 起一芯双构、与 NVIDIA <b>Rubin CPX + VR200</b> 殊途同归：<b>950PR (Atlas 350)</b> 配自研低成本 <b>HiBL 1.0</b> (128GB / 1.6 TB/s) 专攻 Prefill 与推荐；<b>950DT</b> 配高带宽 <b>HiZQ 2.0</b> (144GB / 4 TB/s) 专攻训练与 Decode，访存粒度细化至 128B。</p>
+        <span class="metric-pill">950PR (Prefill) + 950DT (Decode/Train)</span>
+      </div>
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">Microarchitecture · SIMD+SIMT &amp; HiF8/HiF4</div>
+        <h3>从纯达芬奇 SIMD 迈向 SIMD+SIMT 同构</h3>
+        <p>Ascend 950 (A5) 打破此前纯 SIMD 编程门槛，融合 <b>SIMT 线程级并行</b>大幅提升长尾算子与自定义 Kernel 开发效率；同时原生支持行业标准 <b>FP8 / MXFP8 / MXFP4</b> 及华为自研 <b>HiF8 / HiF4</b> 微缩放低精度格式。</p>
+        <span class="metric-pill">FP8 1 PF → 2 PF → 4 PF · FP4 2 PF → 4/8 PF</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 华为超节点全景 (核心重点) -->
+  <section class="block accent-hw">
+    <h2>华为整机与超节点 (Atlas SuperPoD) 全景对比</h2>
+    <p class="desc">涵盖 8 卡标准训练机（Atlas 800T A2/A3）、商用全光超节点（CloudMatrix 384）、企业级风冷超节点（Atlas 850E），以及最新的 <b>Atlas 950 SuperPoD（64卡单柜 / 8192卡满配）</b> 与 <b>Atlas 960E NPO / 960 SuperPoD</b>。点击快捷按钮可直接与 NVIDIA NVL 超节点同屏横向对比。</p>
+
+    <div class="preset-bar">
+      <span class="preset-lbl">⚡ 超节点一键对决：</span>
+      <button class="preset-btn hw" data-kind="system" data-ids="atlas-900-a3-cm384,gb200-nvl72,gb300-nvl72">CloudMatrix 384 vs GB200 / GB300 NVL72</button>
+      <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-64,gb200-nvl72,gb300-nvl72,vr-nvl144">单机柜密度：Atlas 950 (64卡) vs NVL72 / NVL144</button>
+      <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-8192,atlas-960e-npo,atlas-960-15488,vr-nvl144,rubin-ultra-nvl576">满配巨型超节点：Atlas 950/960E/960 vs VR144/NVL576</button>
+    </div>
+
+    <div class="card-grid" id="hw-sys-cards" style="grid-template-columns: repeat(auto-fill, minmax(430px, 1fr))"></div>
+  </section>
+
+  <!-- 4. 华为 vs NVIDIA 代际对位速查表 -->
+  <section class="block accent-hw">
+    <h2>华为昇腾 vs NVIDIA 旗舰代际对位速查</h2>
+    <p class="desc">从单卡与系统超节点两个维度直观呈现双方主力产品线的工程对位与差异。</p>
+    <div class="table-wrap">
+      <table class="h2h-table">
+        <thead>
+          <tr>
+            <th>层级 / 场景</th>
+            <th>华为昇腾主力</th>
+            <th>NVIDIA 对标产品</th>
+            <th>核心工程对比与取舍</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>上一代训练主力</b></td>
+            <td class="col-hw">Ascend 910B1 / B2<br><span style="font-weight:400;color:var(--text-dim)">376–400 TF BF16 · 64GB · 1.6 TB/s</span></td>
+            <td class="col-nv">A100 80GB / A800<br><span style="font-weight:400;color:var(--text-dim)">312 TF BF16 · 80GB · 2.0 TB/s</span></td>
+            <td>910B1 稠密算力反超 A100 约 28%，HCCS (392 GB/s) 接近 A800 (400 GB/s)，但单卡显存容量 (64 vs 80GB) 与带宽略低。</td>
+          </tr>
+          <tr>
+            <td><b>双 Die 训练旗舰</b></td>
+            <td class="col-hw">Ascend 910C (A3)<br><span style="font-weight:400;color:var(--text-dim)">~800 TF BF16 · 128GB · 3.2 TB/s</span></td>
+            <td class="col-nv">H100 / H800 / H20<br><span style="font-weight:400;color:var(--text-dim)">989.5 TF BF16 (H100) · 80–96GB</span></td>
+            <td>910C BF16 达 H100 的 ~80%、显存反超至 128GB、带宽接近 H100 (3.35 TB/s)；短板是缺少原生 FP8 硬件单元。</td>
+          </tr>
+          <tr>
+            <td><b>PD 分离 · Prefill 芯</b></td>
+            <td class="col-hw">Ascend 950PR (Atlas 350)<br><span style="font-weight:400;color:var(--text-dim)">1 PF FP8 · 1.56–2 PF FP4 · 112–128GB HiBL</span></td>
+            <td class="col-nv">H20 / Rubin CPX<br><span style="font-weight:400;color:var(--text-dim)">H20 296 TF FP8 · CPX 30 PF FP4 (GDDR7)</span></td>
+            <td>950PR 用自研低成本 HiBL 1.0 降低 Prefill 单价，商用 Atlas 350 标卡算力达 H20 的 ~2.9×；比 Rubin CPX 更早落地且带 2 TB/s 灵衢互联。</td>
+          </tr>
+          <tr>
+            <td><b>新一代训练 / Decode</b></td>
+            <td class="col-hw">Ascend 950DT (A5)<br><span style="font-weight:400;color:var(--text-dim)">1 PF FP8 · 2 PF FP4 · 144GB HiZQ 2.0 (4 TB/s)</span></td>
+            <td class="col-nv">H200 / B200 / B30A<br><span style="font-weight:400;color:var(--text-dim)">H200 141GB 4.8 TB/s · B200 4.5 PF FP8 8 TB/s</span></td>
+            <td>950DT 单卡显存与带宽逼近 H200，补齐 FP8/FP4/SIMT 与 2 TB/s UB 2.0（单卡互联超 B200 NVLink 5 的 1.8 TB/s），单卡算力仍落后 B200，靠超节点规模反超。</td>
+          </tr>
+          <tr>
+            <td><b>商用全光超节点 (2025)</b></td>
+            <td class="col-hw">Atlas 900 A3 (CloudMatrix 384)<br><span style="font-weight:400;color:var(--text-dim)">384 卡 · 300 PF BF16 · 49.2 TB HBM · 16 柜</span></td>
+            <td class="col-nv">GB200 NVL72<br><span style="font-weight:400;color:var(--text-dim)">72 卡 · 180 PF BF16 / 720 PF FP4 · 13.5 TB · 1 柜</span></td>
+            <td>CM384 用 5.3× 卡数实现 1.67× BF16 总算力与 3.6× HBM 总容量，大 MoE 推理吞吐强悍；代价是 ~4.6× 功耗 (559 vs 120 kW) 与 16 柜占地。</td>
+          </tr>
+          <tr>
+            <td><b>万卡级灵衢超节点 (2026)</b></td>
+            <td class="col-hw">Atlas 950 SuperPoD (8192 卡)<br><span style="font-weight:400;color:var(--text-dim)">8 EF FP8 / 16 EF FP4 · 1.15 PB HBM · 16.3 PB/s</span></td>
+            <td class="col-nv">GB300 NVL72 / Vera Rubin NVL144<br><span style="font-weight:400;color:var(--text-dim)">VR144: 1.2 EF FP8 / 3.6 EF FP4 · 20.7 TB · 1 柜</span></td>
+            <td>单柜密度上 Atlas 950 (64卡, 100 kW, 114 PF FP4) 低于 VR144 (130 kW, 3.6 EF FP4)；但凭借全光 UB-Mesh 打破单柜边界，将统一内存域扩大 <b>114×</b> 至 8,192 卡。</td>
+          </tr>
+          <tr>
+            <td><b>2027 下一代光电超节点</b></td>
+            <td class="col-hw">Atlas 960E (4096 卡 NPO) / 960 (15488 卡)<br><span style="font-weight:400;color:var(--text-dim)">960E: 8 EF FP8 · 1 PB HBM · Hi-ONE NPO</span></td>
+            <td class="col-nv">Rubin Ultra NVL576<br><span style="font-weight:400;color:var(--text-dim)">144 卡(576 die) · 5 EF FP8 / 15 EF FP4 · 147 TB · 600 kW</span></td>
+            <td>NVIDIA 继续把 576 颗 die 压入 600 kW 单柜铜缆正交背板；华为则全球率先量产 <b>NPO 近封装光学</b>，把光引擎推进封装近端，大幅削减超大规模光互联功耗。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. 华为单卡模型卡片 -->
+  <section class="block accent-hw">
+    <h2>昇腾全系列芯片卡片</h2>
+    <div class="preset-bar">
+      <span class="preset-lbl">⚡ 单卡一键对比：</span>
+      <button class="preset-btn hw" data-ids="ascend-910b1,ascend-910c,ascend-950pr,ascend-950dt,ascend-960dt,ascend-970">昇腾六代纵向演进</button>
+      <button class="preset-btn hw" data-ids="ascend-910b1,a100-sxm-80,a800-sxm-80,ascend-910c,h100-sxm,h20">昇腾 910B/C vs A100/H100/H20</button>
+      <button class="preset-btn hw" data-ids="ascend-950pr,ascend-950dt,h200-sxm,b200,b30a,vr200">昇腾 950PR/DT vs H200/B200/B30A/VR200</button>
+    </div>
+    <div class="card-grid" id="hw-cards"></div>
+  </section>
+
+  <!-- 6. 昇腾全量交互参数表 -->
+  <section class="block accent-hw">
+    <h2>昇腾芯片参数交互对比表</h2>
+    <p class="desc">点击任意列标题排序，勾选任意 2 款及以上可唤起详细横向对比弹窗（含算存比与能效比）。</p>
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索昇腾型号 / HiBL / HiZQ / 灵衢…">
+      <span class="chip chip-hw" data-arch="ascend-910b">910B (A2)</span>
+      <span class="chip chip-hw" data-arch="ascend-910c">910C (A3)</span>
+      <span class="chip chip-hw" data-arch="ascend-950">950 (A5)</span>
+      <span class="chip chip-hw" data-arch="ascend-960">960 (A6)</span>
+      <span class="chip chip-hw" data-arch="ascend-970">970</span>
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="infer">推理专用</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中芯片</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="cmp-bar" id="sys-cmp-bar" style="bottom:78px">
+  <div class="picked"></div>
+  <button class="btn">对比选中超节点</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>横向对比</h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：华为官网 (huawei.com / hiascend.com)、华为全联接大会 HUAWEI CONNECT 2025 &amp; 2026 公开演讲、MWC 2026 发布资料及 SemiAnalysis 等公开行业研究报告。算力统一为 Dense 稠密口径，未上市路线图型号参数以最终商用发布为准。</p>
+  <p>项目基于 MIT 协议开源，欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 提交勘误或贡献数据。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { vendors: ["huawei"], hideCols: ["vendor", "fp64", "fp32", "tf32"] };
+window.PAGE_INIT = () => {
+  const hwCards = GPUS.filter(g => g.vendor === "huawei");
+  const hwSys = SYSTEMS.filter(s => s.vendor === "huawei");
+  const hwSuper = hwSys.filter(s => s.supernode);
+  document.getElementById("hero-stats").innerHTML = [
+    [hwCards.length, "款昇腾芯片/加速卡", "stat-hw"],
+    [hwSuper.length, "套 Atlas 超节点形态", "stat-hw"],
+    ["16.3 PB/s", "Atlas 950 灵衢总互联带宽", "stat-hw"],
+    ["15,488 颗", "Atlas 960 单域卡数上限", "stat-hw"],
+    ["7.2 T", "Hi-ONE NPO 单光引擎容量", "stat-hw"],
+  ].map(([n, l, cls]) => `<div class="stat ${cls}"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+
+  renderCards("hw-cards", g => g.vendor === "huawei");
+  renderSystems("hw-sys-cards", s => s.vendor === "huawei");
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

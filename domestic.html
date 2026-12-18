@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国产 AI 芯片生态 · GPU-Database</title>
+<meta name="description" content="国产主流 AI 算力卡公开资料参数汇总与横向对比：寒武纪思元、海光 DCU、沐曦曦云、摩尔线程 MTT、百度昆仑芯、壁仞、燧原、天数智芯与华为昇腾参考对比。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%232b59c3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-domestic">
+
+<nav class="topnav">
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic active" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <span class="nav-sep" aria-hidden="true"></span>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Domestic Ecosystem · Public Specs</span>
+  <h1>国产 AI 芯片生态 <span class="accent-dom">(公卡资料汇总与横评)</span></h1>
+  <p class="sub">除重点收录的<b>华为昇腾</b>全系芯片与超节点外，本页汇集 <b>8 家国内主流 AI 芯片厂商</b>（寒武纪、海光、沐曦、摩尔线程、昆仑芯、壁仞科技、燧原科技、天数智芯）基于公开资料整理的代表性加速卡参数，并与华为昇腾主力型号同表对比。官方未公开的具体参数均严格留空（<code>-</code>），不做臆测。</p>
+  <div class="hero-stats" id="hero-stats" data-custom="true"></div>
+</header>
+
+<main>
+  <!-- 1. 厂商架构与软件栈图谱 -->
+  <section class="block accent-dom">
+    <h2>国产 AI 芯片厂商架构与生态图谱</h2>
+    <div class="vendor-grid">
+      <div class="vendor-card hw">
+        <div class="vc-head"><h3>华为昇腾 (Ascend)</h3><span class="vc-stack">CANN / Ascend C</span></div>
+        <p>达芬奇 → SIMD+SIMT 全自研架构 + 自研 HBM + 灵衢超节点。完整度与集群规模遥遥领先。<a href="huawei.html">进入华为专页 →</a></p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>寒武纪 (Cambricon)</h3><span class="vc-stack">MagicMind / NeuWare</span></div>
+        <p>云端 DSA/MLU 专用架构先驱。思元 590 具备 96GB HBM2e + 2.76 TB/s 大带宽，在头部互联网大厂规模出货。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>海光 (Hygon DCU)</h3><span class="vc-stack">DTK (类 ROCm/CUDA)</span></div>
+        <p>GPGPU 通用路线，x86 生态 + 类 CUDA 迁移成本极低。深算二号 K100-AI 强化 Transformer 计算，广泛部署于国央企与运营商。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>沐曦 (MetaX)</h3><span class="vc-stack">MXMACA (兼容 CUDA)</span></div>
+        <p>全自研 XCORE GPGPU + MetaXLink 高速互联 (C550 达 896 GB/s)；新一代曦云 C600 实现全国产供应链闭环并配 144GB HBM3e。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>摩尔线程 (Moore Threads)</h3><span class="vc-stack">MUSA / Torch-MUSA</span></div>
+        <p>国内稀缺全功能 GPU（图形 + 智算）。MTT S5000 率先实现硬件原生 FP8 1,000 TFLOPS + 784 GB/s MTLink 2.0，支撑夸娥万卡集群。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>昆仑芯 (Kunlunxin)</h3><span class="vc-stack">XPU / 百度百舸</span></div>
+        <p>百度自研 XPU 架构。三代旗舰 P800 配 96GB HBM3 + 2.4 TB/s + 600 GB/s XPU-Link，已点亮三万卡集群并推出天池 256/512 超节点。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>壁仞科技 (Biren)</h3><span class="vc-stack">BIRENSUPA</span></div>
+        <p>Hot Chips 34 首发国产首个千 T 级 (1 PF BF16) 双 Die CoWoS 通用 GPU BR100，具备 512 GB/s BirenLink 与 PCIe 5.0 CXL。</p>
+      </div>
+      <div class="vendor-card">
+        <div class="vc-head"><h3>燧原 &amp; 天数智芯</h3><span class="vc-stack">TopsRider / CoreX</span></div>
+        <p>燧原云燧 T20 (HBM2e 训推) 与 S60 (vLLM-GCU 推理集群) 商业落地成熟；天数智芯天垓 100/150 (64GB HBM2e) 专注 GPGPU 通用兼容。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 国产公卡对比表 (含华为昇腾对比锚点) -->
+  <section class="block accent-dom">
+    <h2>国产 AI 芯片全量参数对比表（含华为昇腾）</h2>
+    <p class="desc">默认展示全部国产芯片（华为昇腾 + 8 家国产厂商），方便直接以昇腾为基准横向对比。也可点击阵营/厂商标签单独筛选，或一键触发跨厂商对比弹窗。</p>
+
+    <div class="preset-bar">
+      <span class="preset-lbl">⚡ 国产一键横评：</span>
+      <button class="preset-btn dom" data-ids="ascend-910b1,cambricon-mlu590,kunlunxin-p800,metax-c550,hygon-k100-ai,iluvatar-bi-v150">A100 级国产主力对决 (910B1/590/P800/C550/K100)</button>
+      <button class="preset-btn hw" data-ids="ascend-910c,ascend-950dt,mtt-s5000,biren-br100,kunlunxin-p800,h100-sxm,h20">国产高算力旗舰 vs H100 / H20</button>
+      <button class="preset-btn dom" data-ids="ascend-310p,atlas-300i-duo,cambricon-mlu370-x8,kunlunxin-r200-8f,l40s,l20">国产推理卡 vs NVIDIA L20 / L40S</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号 / 厂商 / 显存类型 / 互联协议…">
+      <span class="chip chip-hw" data-vgroup="huawei">华为昇腾</span>
+      <span class="chip chip-dom" data-vgroup="domestic">国产其他 8 家</span>
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="infer">推理专用</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">按厂商</span>
+      <span class="chip chip-hw" data-vendor="huawei">华为昇腾</span>
+      <span class="chip chip-dom" data-vendor="cambricon">寒武纪</span>
+      <span class="chip chip-dom" data-vendor="hygon">海光</span>
+      <span class="chip chip-dom" data-vendor="metax">沐曦</span>
+      <span class="chip chip-dom" data-vendor="mthreads">摩尔线程</span>
+      <span class="chip chip-dom" data-vendor="kunlunxin">昆仑芯</span>
+      <span class="chip chip-dom" data-vendor="biren">壁仞</span>
+      <span class="chip chip-dom" data-vendor="enflame">燧原</span>
+      <span class="chip chip-dom" data-vendor="iluvatar">天数智芯</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 国产其他 8 厂商代表卡片 -->
+  <section class="block accent-dom">
+    <h2>国产其他厂商公卡详情卡片</h2>
+    <p class="desc">展示非华为的 8 家国产厂商 12 款代表性公卡参数卡片（华为昇腾 13 款完整卡片请参阅 <a href="huawei.html">华为昇腾专页</a>）。</p>
+    <div class="card-grid" id="dom-cards"></div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中芯片</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>横向对比</h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：各厂商官方产品页、Hot Chips / 公开技术白皮书、科创板招股书及公开行业技术资料。所有算力均尽量统一至 Dense 稠密口径；部分型号存在不同 OEM/封装档位微调，详见各卡说明。</p>
+  <p>欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 补充更多国产芯片官方 Datasheet 勘误。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { vgroups: ["huawei", "domestic"], sortByVendorFirst: true, hideCols: ["fp64"] };
+window.PAGE_INIT = () => {
+  const hwCnt = GPUS.filter(g => g.vendor === "huawei").length;
+  const domCnt = GPUS.filter(g => getVGroup(g.vendor) === "domestic").length;
+  const cnVendors = Object.values(VENDORS).filter(v => v.origin === "cn").length;
+  document.getElementById("hero-stats").innerHTML = [
+    [cnVendors, "家国产主力厂商", "stat-dom"],
+    [hwCnt, "款华为昇腾芯片", "stat-hw"],
+    [domCnt, "款其他国产公卡", "stat-dom"],
+    [SYSTEMS.filter(s => VENDORS[s.vendor].origin === "cn" && s.supernode).length, "套国产超节点方案", "stat-hw"],
+  ].map(([n, l, cls]) => `<div class="stat ${cls}"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+
+  renderCards("dom-cards", g => getVGroup(g.vendor) === "domestic");
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

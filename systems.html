@@ -3,58 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>整机 / 超节点系统 · NVIDIA AI GPU 速查</title>
-<meta name="description" content="NVIDIA AI 整机与超节点系统（DGX A100/H100 / HGX B200 / GB200 NVL72 / Vera Rubin NVL144 / Rubin Ultra NVL576）演进对比。">
+<title>整机 / 超节点系统全景 · GPU-Database</title>
+<meta name="description" content="NVIDIA DGX/HGX/GB200 NVL72/Vera Rubin NVL144/Rubin Ultra NVL576 与华为 Atlas 900 A3 CloudMatrix 384 / Atlas 850E / Atlas 950 / Atlas 960E NPO 超节点全景对比。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%2376b900'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
 <nav class="topnav">
-  <a class="brand" href="index.html">⬢ NVIDIA AI GPU 速查</a>
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
   <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink active" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <span class="nav-sep" aria-hidden="true"></span>
   <a class="navlink" href="ampere.html">Ampere</a>
   <a class="navlink" href="hopper.html">Hopper</a>
   <a class="navlink" href="blackwell.html">Blackwell</a>
   <a class="navlink" href="rubin.html">Rubin</a>
-  <a class="navlink" href="inference.html">推理专用卡</a>
-  <a class="navlink active" href="systems.html">整机 / 超节点</a>
-  <a class="navlink" href="consumer.html">消费 / 工作站</a>
-  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub 参与贡献</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
 </nav>
 
 <header class="page-head">
-  <span class="eyebrow">Category · Systems & Superpods</span>
-  <h1>整机 / 超节点系统 <span class="accent">(DGX → HGX → NVL 机柜)</span></h1>
-  <p class="sub">三种形态：<b>DGX</b> 是 NVIDIA 自有品牌整机；<b>HGX</b> 是给 OEM 的 GPU 基板（8 卡 NVLink 全互联）；
-  <b>NVL 机柜</b>（GB200 NVL72 起）把整机柜 GPU 组成单一 NVLink 域的"超节点"，从此采购单位从"台"变成"柜"。
-  系统级算力下表以 <b>PFLOPS 稠密值</b> 计（EFLOPS = 1000 PFLOPS）。</p>
+  <span class="eyebrow">Category · Systems &amp; SuperPoDs</span>
+  <h1>整机 / 超节点全景 <span class="accent">(NVL 机柜</span> × <span class="accent-hw">华为 Atlas SuperPoD)</span></h1>
+  <p class="sub">大模型算力采购单位已从「台 (8卡)」全面演进为「超节点 (SuperPoD)」：<b>NVIDIA</b> 沿铜缆紧耦合单机柜推向极致（GB200 NVL72 → Vera Rubin NVL144 → Rubin Ultra NVL576）；<b>华为昇腾</b> 依托自研灵衢 (UnifiedBus) 全光直连与 Hi-ONE NPO 近封装光学，将单一统一编址互联域扩展至 <b>384 → 4,096 → 8,192 → 15,488 颗 NPU</b>。
+  下表系统级算力统一以 <b>PFLOPS / EFLOPS 稠密值</b> 计（1,000 PF = 1 EF）。</p>
+
+  <div class="preset-bar" style="margin-top:20px">
+    <span class="preset-lbl">⚡ 超节点一键横向对比：</span>
+    <button class="preset-btn hw" data-kind="system" data-ids="atlas-900-a3-cm384,gb200-nvl72,gb300-nvl72">CloudMatrix 384 vs GB200 / GB300 NVL72</button>
+    <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-64,gb200-nvl72,gb300-nvl72,vr-nvl144">单柜密度：Atlas 950 (64卡) vs NVL72 / NVL144</button>
+    <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-8192,atlas-960e-npo,atlas-960-15488,vr-nvl144,rubin-ultra-nvl576">顶级超节点：Atlas 950/960E/960 vs VR144/NVL576</button>
+    <button class="preset-btn dom" data-kind="system" data-ids="atlas-900-a3-cm384,atlas-850e,atlas-950-8192,kunlunxin-tianchi-512">国产超节点对比 (华为 Atlas vs 昆仑芯天池 512)</button>
+  </div>
 </header>
 
 <main>
-  <section class="block">
-    <h2>系统对比</h2>
-    <div class="card-grid" id="sys-cards" style="grid-template-columns: repeat(auto-fill, minmax(420px, 1fr))"></div>
+  <!-- 1. 多维可视化对比图 -->
+  <section class="block accent-hw">
+    <h2>超节点多维指标可视化对比</h2>
+    <div id="sys-supernode-chart"></div>
   </section>
 
+  <!-- 2. 可排序、可勾选对比的全量系统表 -->
   <section class="block">
-    <h2>演进脉络</h2>
-    <p class="desc">
-      单节点训练算力 (BF16 稠密)：DGX A100 <b>2.5 PF</b> → DGX H100 <b>8 PF</b> → HGX B200 <b>18 PF</b>；
-      超节点 FP4 推理：GB200 NVL72 <b>720 PF</b> → GB300 NVL72 <b>1080 PF</b> → Vera Rubin NVL144 <b>3.6 EF</b> → Rubin Ultra NVL576 <b>15 EF</b>。
-      五年间机柜级算力提升约 <b>20×</b>，而功耗从 6.5 kW/节点 走向 600 kW/柜，供电与液冷成为数据中心的核心约束。
-    </p>
+    <h2>整机与超节点交互对比表</h2>
+    <p class="desc">点击表头任意指标列即可排序，勾选任意 2 套及以上系统即可唤起底部对比栏进行同屏横向拆解。</p>
+
+    <div class="toolbar">
+      <input type="search" id="sys-search-box" placeholder="搜索系统 / 芯片 / 灵衢 / NVLink…">
+      <span class="chip on" data-sys-vgroup="all">全部系统</span>
+      <span class="chip chip-hw" data-sys-vgroup="huawei">华为 Atlas</span>
+      <span class="chip" data-sys-vgroup="nvidia">NVIDIA NVL / DGX</span>
+      <span class="chip chip-dom" data-sys-vgroup="domestic">国产其他</span>
+      <span class="chip chip-hw" id="chip-supernode-only">仅看超节点</span>
+      <span class="spacer"></span>
+      <span class="count" id="sys-row-count"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="sys-table-head"></thead>
+        <tbody id="sys-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 详细卡片视图 -->
+  <section class="block">
+    <h2>系统详情卡片</h2>
+    <div class="card-grid" id="sys-cards" style="grid-template-columns: repeat(auto-fill, minmax(430px, 1fr))"></div>
+  </section>
+
+  <!-- 4. 双线演进脉络 -->
+  <section class="block">
+    <h2>中美两条超节点演进脉络对比</h2>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="ic-eyebrow">NVIDIA Path · 铜缆单柜极致密度</div>
+        <h3>DGX (8卡) → NVL72 (72卡) → NVL144 → NVL576 (1柜 600 kW)</h3>
+        <p>单节点 BF16 训练：DGX A100 <b>2.5 PF</b> → DGX H100 <b>8 PF</b> → HGX B200 <b>18 PF</b>；机柜级超节点 FP4 推理：GB200 NVL72 <b>720 PF</b> → GB300 NVL72 <b>1.08 EF</b> → Vera Rubin NVL144 <b>3.6 EF</b> → Rubin Ultra NVL576 <b>15 EF</b>。五年间单柜功耗从 6.5 kW 走向 <b>600 kW</b>，液冷与供电密度成为数据中心核心瓶颈。</p>
+      </div>
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">Huawei Path · 灵衢全光与 NPO 超大规模域</div>
+        <h3>Atlas 800T (8卡) → CM384 (384卡) → Atlas 950 (8192卡) → Atlas 960E NPO / 960 (15488卡)</h3>
+        <p>华为选择突破物理单柜边界：<b>CloudMatrix 384</b> 率先以 16 机柜全光互联实现 300 PF BF16 / 49.2 TB HBM；<b>Atlas 950 SuperPoD</b> 通过 UB-Mesh 递归直连支持 64 / 1,024 / 8,192 卡三级弹性扩展（满配 <b>8 EF FP8 / 16 EF FP4 / 16.3 PB/s</b>），同时推出风冷免改造 <b>Atlas 850E</b>；<b>Atlas 960E</b> 引入 7.2T <b>Hi-ONE NPO</b> 光引擎，以 4,096 卡实现 8 EF FP8 + 1 PB HBM 并大幅削减光互联功耗。</p>
+      </div>
+    </div>
   </section>
 </main>
 
+<div class="cmp-bar" id="sys-cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中系统</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>整机 / 超节点横向对比</h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
 <footer class="site-foot">
-  <p>数据来源：NVIDIA 官方 datasheet 与 GTC 发布会资料。未上市系统参数可能调整。欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 反馈勘误或参与共建。</p>
+  <p>数据来源：NVIDIA 官方 Datasheet / GTC 发布会、华为官网 (hiascend.com) / 全联接大会 HC 2025 &amp; 2026、百度世界大会公开资料及 SemiAnalysis 分析报告。未上市路线图系统参数可能随量产调整。</p>
+  <p>欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 反馈勘误或参与共建。</p>
 </footer>
 
 <script src="assets/data.js"></script>
 <script>
 window.PAGE_CONFIG = {};
-window.PAGE_INIT = () => renderSystems("sys-cards");
+window.PAGE_INIT = () => {
+  renderSupernodeChart("sys-supernode-chart");
+  renderSystems("sys-cards");
+};
 </script>
 <script src="assets/app.js"></script>
 </body>
