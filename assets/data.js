@@ -259,6 +259,15 @@ const GPUS = [
     tdp: 450,
     note: "产业界广泛用于中小模型推理/微调的消费卡；对中国禁售后出现 4090D 降规版",
   },
+  {
+    id: "rtx6000-ada", name: "RTX 6000 Ada Generation", vendor: "nvidia", arch: "ada", cat: "consumer",
+    release: "2022-12", process: "TSMC 4N", form: "PCIe 双槽", china: false,
+    compute: { fp64: 1.4, fp64tc: null, fp32: 91.1, tf32: 182.2, fp16: 364.3, bf16: 364.3, fp8: 728.5, fp4: null, int8: 728.5 },
+    mem: { size: 48, type: "GDDR6 (ECC)", bw: 960 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 4.0" },
+    tdp: 300,
+    note: "AD102 满血工作站卡，48GB ECC 显存 + 960 GB/s 带宽（高于 L40S 的 864 GB/s）；官方 1457 TFLOPS = FP8 稀疏值",
+  },
 
   // ===================== NVIDIA · Blackwell =====================
   {
@@ -323,6 +332,42 @@ const GPUS = [
     ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 5.0" },
     tdp: 600,
     note: "GB202 满血工作站/服务器卡（官方 4000 AI TOPS = FP4 稀疏值），96GB ECC 大显存，分 Workstation / Max-Q / Server 三版；中国市场有 6000D 降规版",
+  },
+  {
+    id: "rtxpro5000-48", name: "RTX PRO 5000 Blackwell (48GB)", vendor: "nvidia", arch: "blackwell", cat: "consumer",
+    release: "2025-05", process: "TSMC 4NP", form: "PCIe 双槽", china: false,
+    compute: { fp64: 1.0, fp64tc: null, fp32: 65, tf32: 65, fp16: 130, bf16: 130, fp8: 516, fp4: 1032, int8: 516 },
+    mem: { size: 48, type: "GDDR7 (ECC)", bw: 1344 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 5.0" },
+    tdp: 300,
+    note: "Blackwell 中高端工作站主力 (GB202 14080 核)，300W 功耗仅为 PRO 6000 的一半，48GB GDDR7 ECC (384-bit)；官方 2064–2142 AI TOPS = FP4 稀疏值",
+  },
+  {
+    id: "rtxpro5000-72", name: "RTX PRO 5000 Blackwell (72GB)", vendor: "nvidia", arch: "blackwell", cat: "consumer",
+    release: "2025-12", process: "TSMC 4NP", form: "PCIe 双槽", china: false,
+    compute: { fp64: 1.0, fp64tc: null, fp32: 65, tf32: 65, fp16: 130, bf16: 130, fp8: 516, fp4: 1032, int8: 516 },
+    mem: { size: 72, type: "GDDR7 (ECC)", bw: 1344 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 5.0" },
+    tdp: 300,
+    note: "RTX PRO 5000 72GB 大显存扩展版：300W 功耗与算力不变，显存增至 72GB GDDR7 ECC，单卡即可部署 70B 级量化模型，适合多卡工作站",
+  },
+  {
+    id: "rtxpro4500", name: "RTX PRO 4500 Blackwell", vendor: "nvidia", arch: "blackwell", cat: "consumer",
+    release: "2025-05", process: "TSMC 4NP", form: "PCIe 双槽", china: false,
+    compute: { fp64: 0.8, fp64tc: null, fp32: 51, tf32: 51, fp16: 102, bf16: 102, fp8: 404, fp4: 808.5, int8: 404 },
+    mem: { size: 32, type: "GDDR7 (ECC)", bw: 896 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 5.0" },
+    tdp: 200,
+    note: "200W 中端 Blackwell 工作站卡 (10496 核)，32GB GDDR7 ECC (256-bit)；官方 1617 AI TOPS = FP4 稀疏值",
+  },
+  {
+    id: "rtxpro4000", name: "RTX PRO 4000 Blackwell", vendor: "nvidia", arch: "blackwell", cat: "consumer",
+    release: "2025-05", process: "TSMC 4NP", form: "PCIe 单槽", china: false,
+    compute: { fp64: 0.6, fp64tc: null, fp32: 38.7, tf32: 38.7, fp16: 77.4, bf16: 77.4, fp8: 294.5, fp4: 589, int8: 294.5 },
+    mem: { size: 24, type: "GDDR7 (ECC)", bw: 672 },
+    ic: { nvlink: null, nvlinkGen: null, pcie: "PCIe 5.0" },
+    tdp: 145,
+    note: "145W 单槽 Blackwell 工作站卡 (8960 核)，24GB GDDR7 ECC (192-bit)，适合高密度多卡工作站；另有 SFF 矮卡版，官方 1178 AI TOPS = FP4 稀疏值",
   },
 
   // ===================== NVIDIA · Rubin =====================

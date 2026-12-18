@@ -29,8 +29,8 @@
 
 **GPU-Database** 致力于提供一个**口径统一、多厂商横向可比、开源共建**的 AI 硬件与超节点参数速查站：
 
-- **覆盖全面**：目前收录 **57 款 AI 芯片 / 加速卡**、**10 家国内外厂商**、**22 个架构代际**、**16 套整机与超节点系统（含 11 套超节点）**：
-  - **NVIDIA (32 款 + 7 套系统)**：Volta → Turing → Ampere → Hopper → Ada Lovelace → Blackwell → Rubin，特别标注 **6 款中国特供型号**（A800 / H800 / H20 / L20 / L2 / B30A）及 DGX / HGX / GB200 NVL72 / GB300 NVL72 / Vera Rubin NVL144 / Rubin Ultra NVL576。
+- **覆盖全面**：目前收录 **62 款 AI 芯片 / 加速卡**、**10 家国内外厂商**、**22 个架构代际**、**16 套整机与超节点系统（含 11 套超节点）**：
+  - **NVIDIA (37 款 + 7 套系统)**：Volta → Turing → Ampere → Hopper → Ada Lovelace → Blackwell → Rubin，覆盖数据中心训练/推理卡、工作站全系（RTX 6000 Ada / RTX PRO 4000·4500·5000 48G/72G·6000 Blackwell），特别标注 **6 款中国特供型号**（A800 / H800 / H20 / L20 / L2 / B30A）及 DGX / HGX / GB200 NVL72 / GB300 NVL72 / Vera Rubin NVL144 / Rubin Ultra NVL576。
   - **华为昇腾 (13 款 + 8 套系统，重点专题)**：Ascend 910A / 310P / Atlas 300I Duo / 910B1–B4 (A2) / 910C (A3) / 950PR (Atlas 350) / 950DT (A5) / 960DT & 960PR (A6) / 970；整机与超节点覆盖 Atlas 800T A2/A3、**Atlas 900 A3 SuperPoD (CloudMatrix 384)**、**Atlas 850E 企业风冷超节点**、**Atlas 950 SuperPoD（64卡计算柜 / 8192卡满配）**、**Atlas 960E SuperPoD（4096卡 Hi-ONE NPO 光引擎）** 与 **Atlas 960 SuperPoD（15488卡）**。
   - **国产其他 8 家主力厂商 (12 款公卡 + 1 套超节点)**：寒武纪思元 370-X8 / 590、海光 DCU 深算二号 K100-AI、沐曦曦云 C500 / C550、摩尔线程 MTT S4000 / S5000、百度昆仑芯 R200-8F / P800 及**天池 512 超节点**、壁仞 BR100、燧原云燧 T20、天数智芯天垓 150。
 - **开箱即用**：纯原生 **HTML5 + CSS3 + Vanilla JS + 内联 SVG** 实现，**零构建、零外部框架依赖、支持完全离线使用**，数据全部集中在单文件 [`assets/data.js`](assets/data.js)。
