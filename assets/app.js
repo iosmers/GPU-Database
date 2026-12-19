@@ -45,6 +45,7 @@ const state = {
   catFilter: new Set(),
   chinaOnly: false,
   domesticOnly: false,
+  intlOnly: false,
   sortKey: null,
   sortDir: -1,
   compare: new Set(),
@@ -125,6 +126,7 @@ function getFiltered() {
   if (state.catFilter.size) list = list.filter(g => state.catFilter.has(g.cat));
   if (state.chinaOnly) list = list.filter(g => g.china);
   if (state.domesticOnly) list = list.filter(g => VENDORS[g.vendor] && VENDORS[g.vendor].origin === "cn");
+  if (state.intlOnly) list = list.filter(g => VENDORS[g.vendor] && VENDORS[g.vendor].origin === "intl");
 
   if (state.search) {
     const q = state.search.toLowerCase();
@@ -279,7 +281,22 @@ function initToolbar() {
   const domChip = document.getElementById("chip-domestic");
   if (domChip) domChip.addEventListener("click", () => {
     state.domesticOnly = !state.domesticOnly;
+    if (state.domesticOnly && state.intlOnly) {
+      state.intlOnly = false;
+      const ic = document.getElementById("chip-intl-only");
+      if (ic) ic.classList.remove("on");
+    }
     domChip.classList.toggle("on");
+    renderTable();
+  });
+  const intlChip = document.getElementById("chip-intl-only");
+  if (intlChip) intlChip.addEventListener("click", () => {
+    state.intlOnly = !state.intlOnly;
+    if (state.intlOnly && state.domesticOnly) {
+      state.domesticOnly = false;
+      if (domChip) domChip.classList.remove("on");
+    }
+    intlChip.classList.toggle("on");
     renderTable();
   });
 
@@ -1039,6 +1056,131 @@ function renderSupernodeChart(containerId) {
   onlyBtn.addEventListener("click", () => {
     superOnly = !superOnly;
     onlyBtn.classList.toggle("on");
+    draw();
+  });
+
+  draw();
+}
+
+// ---------- 全球训练卡多维排行条形对比图 (海内外同台对比) ----------
+function renderTrainingRankChart(containerId) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+
+  let metric = "fp8";
+  let originScope = "all"; // all | intl | cn
+  let hideFuture = false;
+
+  const METRICS = {
+    bf16:   { label: "BF16/FP16 算力", unit: "TF",   get: g => g.compute.bf16 ?? g.compute.fp16 },
+    fp8:    { label: "FP8 稠密算力",    unit: "TF",   get: g => g.compute.fp8 },
+    fp4:    { label: "FP4 稠密算力",    unit: "TF",   get: g => g.compute.fp4 },
+    mem:    { label: "单卡显存容量",    unit: "GB",   get: g => g.mem.size },
+    membw:  { label: "单卡显存带宽",    unit: "GB/s", get: g => g.mem.bw },
+    nvlink: { label: "卡间高速互联",    unit: "GB/s", get: g => g.ic.nvlink },
+  };
+
+  wrap.innerHTML = `
+    <div class="chart-card">
+      <div class="chart-controls">
+        <span class="toolbar-label">排行维度</span>
+        ${Object.entries(METRICS).map(([k, m]) =>
+          `<span class="chip${k === metric ? " on" : ""}" data-tr-metric="${k}">${m.label}</span>`
+        ).join("")}
+        <span class="toolbar-label" style="margin-left:8px">区域</span>
+        <span class="chip on" data-tr-origin="all">全球全部</span>
+        <span class="chip chip-intl" data-tr-origin="intl">仅看海外</span>
+        <span class="chip chip-hw" data-tr-origin="cn">仅看国产</span>
+        <span class="chip" data-tr-future>排除路线图</span>
+        <div class="chart-legend">
+          <span class="lg-item"><span class="lg-dot nv"></span>NVIDIA</span>
+          <span class="lg-item"><span class="lg-dot intl"></span>海外其他 (AMD/TPU/AWS/Intel)</span>
+          <span class="lg-item"><span class="lg-dot hw"></span>华为昇腾</span>
+          <span class="lg-item"><span class="lg-dot dom"></span>国产其他</span>
+        </div>
+      </div>
+      <div class="bar-chart" id="${containerId}-bars"></div>
+      <p style="font-size:12px;color:var(--text-faint);margin-top:12px">
+        注：仅统计单卡口径（排除双芯合封超级芯片 GB200 以免重复口径对比）；条形长度采用开方比例映射以兼顾跨代数量级。点击任意一行可直接加入底部横向对比栏。
+      </p>
+    </div>
+  `;
+
+  const barsEl = document.getElementById(`${containerId}-bars`);
+
+  function draw() {
+    const m = METRICS[metric];
+    const items = GPUS
+      .filter(g => {
+        if (g.cat !== "train" || g.id === "gb200") return false;
+        if (hideFuture && g.future) return false;
+        if (originScope !== "all" && VENDORS[g.vendor].origin !== originScope) return false;
+        return m.get(g) != null;
+      })
+      .sort((a, b) => m.get(b) - m.get(a));
+
+    if (!items.length) {
+      barsEl.innerHTML = `<p style="color:var(--text-faint);font-size:13px">当前筛选条件下暂无公开数据。</p>`;
+      return;
+    }
+
+    const maxV = Math.max(...items.map(g => m.get(g)));
+    barsEl.innerHTML = items.map(g => {
+      const val = m.get(g);
+      const vg = getVGroup(g.vendor);
+      const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : vg === "intl" ? "intl" : "nv";
+      const pct = Math.max(5, Math.round(Math.sqrt(val / maxV) * 100));
+      let valStr;
+      if (m.unit === "TF" && val >= 1000) {
+        valStr = (val / 1000).toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + " PF";
+      } else if (m.unit === "GB/s" && val >= 1000) {
+        valStr = (val / 1000).toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + " TB/s";
+      } else {
+        valStr = val.toLocaleString("zh-CN", { maximumFractionDigits: 1 }) + " " + m.unit;
+      }
+      const badge = g.future ? "路线图" : g.china ? "特供" : g.mem.type;
+      return `
+        <div class="bar-row tr-bar-row" data-tr-id="${g.id}" style="cursor:pointer" title="${(g.note || "").replace(/"/g, "&quot;")}（点击加入对比）">
+          <div class="bar-name">${vendorTag(g.vendor)} <span>${g.name}</span></div>
+          <div class="bar-track">
+            <div class="bar-fill ${cls}" style="width:${pct}%">${pct >= 22 ? badge : ""}</div>
+          </div>
+          <div class="bar-val">${valStr}</div>
+        </div>
+      `;
+    }).join("");
+
+    barsEl.querySelectorAll(".tr-bar-row").forEach(row => {
+      row.addEventListener("click", () => {
+        const id = row.dataset.trId;
+        if (state.compare.has(id)) state.compare.delete(id);
+        else state.compare.add(id);
+        renderCompareBar();
+        renderTable();
+      });
+    });
+  }
+
+  wrap.querySelectorAll("[data-tr-metric]").forEach(ch => {
+    ch.addEventListener("click", () => {
+      wrap.querySelectorAll("[data-tr-metric]").forEach(c => c.classList.remove("on"));
+      ch.classList.add("on");
+      metric = ch.dataset.trMetric;
+      draw();
+    });
+  });
+  wrap.querySelectorAll("[data-tr-origin]").forEach(ch => {
+    ch.addEventListener("click", () => {
+      wrap.querySelectorAll("[data-tr-origin]").forEach(c => c.classList.remove("on"));
+      ch.classList.add("on");
+      originScope = ch.dataset.trOrigin;
+      draw();
+    });
+  });
+  const futBtn = wrap.querySelector("[data-tr-future]");
+  if (futBtn) futBtn.addEventListener("click", () => {
+    hideFuture = !hideFuture;
+    futBtn.classList.toggle("on", hideFuture);
     draw();
   });
 

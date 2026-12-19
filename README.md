@@ -46,7 +46,7 @@
 
 | 模块 | 说明 |
 | :--- | :--- |
-| **13 大专题视图** | 包含「总览对比」、「**华为昇腾 & 超节点**」、「**整机 / 超节点全景**」、「**综合对比与 Roofline 图**」、「**国产 AI 芯片生态**」、「**海外多厂商生态 (AMD/TPU/Trainium/Gaudi)**」、「**大模型显存估算与选型计算器**」，以及 NVIDIA `Ampere` / `Hopper` / `Blackwell` / `Rubin` / `推理卡` / `消费卡` 专页 |
+| **14 大专题视图** | 包含「总览对比」、「**华为昇腾 & 超节点**」、「**整机 / 超节点全景**」、「**综合对比与 Roofline 图**」、「**国产 AI 芯片生态**」、「**海外多厂商生态 (AMD/TPU/Trainium/Gaudi)**」、「**大模型显存估算与选型计算器**」、「**全球训练卡对比 (海内外全阵营)**」，以及 NVIDIA `Ampere` / `Hopper` / `Blackwell` / `Rubin` / `推理卡` / `消费卡` 专页 |
 | **大模型显存估算与选型计算器** | 支持 Dense / MoE 架构（内置 Llama 3 / Qwen3 / DeepSeek-R1 671B MLA / 1T MoE 等预设）、推理 / LoRA / 全参训练模式、GQA & MLA KV Cache 拆解，实时匹配全库芯片与超节点并给出卡数、拓扑与理论 Decode 带宽上限 |
 | **多维检索与阵营筛选** | 支持按型号、厂商、架构、显存类型（如 `HiZQ 2.0`、`HBM3e`）、互联协议（如 `灵衢`、`NVLink`）实时搜索；支持按 `NVIDIA / 华为昇腾 / 国产其他 / 仅看国产 / 中国特供` 与架构、分类多条件组合筛选 |
 | **交互式 Roofline 与超节点图表** | 纯原生 SVG 离线渲染：支持切换 `BF16 / FP8 / FP4 / INT8` 的对数坐标 **Roofline 算存比散点图**（带等算存比斜线与点击加对比），以及 **超节点多维条形对比图**（FP8/FP4/BF16/HBM/互联总带宽/单域卡数） |
@@ -82,6 +82,7 @@ GPU-Database/
 ├── hopper.html             # NVIDIA Hopper 架构专页
 ├── blackwell.html          # NVIDIA Blackwell 架构专页
 ├── rubin.html              # NVIDIA Rubin 架构专页
+├── training.html           # 全球训练卡对比专页（海内外 14 厂商 49 款训练/旗舰卡横评与多维排行）
 ├── inference.html          # 推理专用卡专页（全厂商推理卡与 PD 分离 Prefill 芯）
 ├── consumer.html           # 消费 / 工作站卡专页（RTX 4090 / 5090 / PRO 6000）
 ├── assets/

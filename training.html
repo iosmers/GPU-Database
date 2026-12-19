@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球训练卡对比 · 海内外 AI 训练芯片全阵营横评 · GPU-Database</title>
+<meta name="description" content="全球主流大模型训练加速卡海内外全景横评：NVIDIA (V100→A100→H100/H200→B200/B300→Rubin)、AMD Instinct (MI300X/MI325X/MI350X/MI355X)、Google TPU (v5p/v6e/Ironwood)、AWS Trainium (1/2/3)、Intel Gaudi (2/3)、华为昇腾 (910A/910B/910C/950DT/960DT/970) 与 8 家国产训练卡稠密算力、显存与卡间互联深度对比。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%2376b900'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-compare">
+
+<nav class="topnav">
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
+  <span class="nav-sep" aria-hidden="true"></span>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink active" href="training.html">训练卡</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Global Training Accelerators · Overseas × Domestic</span>
+  <h1>全球训练卡对比 <span class="accent">NVIDIA</span> × <span class="accent-intl">海外多厂商</span> × <span class="accent-hw">华为昇腾</span> × <span class="accent-dom">国产训练卡</span></h1>
+  <p class="sub">聚焦世界范围内用于<b>大模型预训练、后训练与大规模 MoE 集群</b>的主力训练卡（排除边缘推理卡与消费卡）：同台横向对比 <b>NVIDIA (V100→A100→H100/H200→B200/B300→Rubin)</b>、<b>AMD Instinct (MI300X/MI325X/MI350X/MI355X)</b>、<b>Google TPU (v5p/v6e/Ironwood)</b>、<b>AWS Trainium (1/2/3)</b>、<b>Intel Gaudi (2/3)</b>、<b>华为昇腾 (910A/910B/910C/950DT/960DT/970)</b> 与<b>寒武纪、海光、沐曦、摩尔线程、昆仑芯、壁仞、燧原、天数智芯</b>。所有算力严格统一为 <b>Dense（稠密）</b> 口径。</p>
+  <div class="hero-stats" id="hero-stats" data-custom="true"></div>
+</header>
+
+<main>
+  <!-- 1. 全球训练卡四代对位矩阵 -->
+  <section class="block">
+    <h2>全球训练卡代际对位矩阵（海内外同代锚点）</h2>
+    <p class="desc">按大模型训练核心算力、HBM 显存代际与精度演进划分为四个梯队，清晰对应海内外四大阵营的主力型号位置。</p>
+    <div class="table-wrap">
+      <table class="h2h-table">
+        <thead>
+          <tr>
+            <th style="width:16%">代际梯队</th>
+            <th style="width:21%">NVIDIA 基准</th>
+            <th style="width:23%">海外其他 (AMD / TPU / AWS / Intel)</th>
+            <th style="width:20%">华为昇腾 (Ascend)</th>
+            <th style="width:20%">国产其他 8 家主力</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>第 1 代 · A100 生态位</b><br><span style="font-size:11.5px;color:var(--text-faint)">~150–460 TF BF16 · HBM2e</span></td>
+            <td class="col-nv">A100 80GB SXM (312 TF)<br>A800 SXM (NVLink 400 GB/s)</td>
+            <td style="color:var(--intl-dark);font-weight:600">Google TPU v5p (459 TF / 95GB)<br>Intel Gaudi 2 (432 TF / 96GB)<br>AWS Trainium1 (190 TF / 32GB)</td>
+            <td class="col-hw">Ascend 910B3 / B2 / B1<br>(313–400 TF BF16 / 64GB HBM2e)</td>
+            <td style="color:var(--domestic-dark);font-weight:600">寒武纪思元 590 (96GB HBM2e)<br>昆仑芯 P800 (96GB HBM3)<br>沐曦 C500/C550 · 海光 K100-AI · 天垓 150</td>
+          </tr>
+          <tr>
+            <td><b>第 2 代 · Hopper 生态位</b><br><span style="font-size:11.5px;color:var(--text-faint)">~800–2,600 TF FP8 · HBM3/3e</span></td>
+            <td class="col-nv">H100 / H800 SXM (1,979 TF FP8)<br>H200 SXM (141GB HBM3e, 4.8 TB/s)<br>H20 (特供 96GB / 4 TB/s)</td>
+            <td style="color:var(--intl-dark);font-weight:600">AMD MI300X (192GB, 2.6 PF FP8)<br>AMD MI325X (256GB HBM3e)<br>Intel Gaudi 3 OAM (128GB, 1.68 PF)<br>AWS Trainium2 (96GB, 1.3 PF FP8)<br>Google TPU v6e (32GB, 918 TF)</td>
+            <td class="col-hw">Ascend 910C (A3 双 Die)<br>(800 TF BF16 / 128GB / 3.2 TB/s)</td>
+            <td style="color:var(--domestic-dark);font-weight:600">摩尔线程 MTT S5000 (原生 FP8 1 PF / 80GB)<br>壁仞 BR100 (1,024 TF BF16 / 64GB)</td>
+          </tr>
+          <tr>
+            <td><b>第 3 代 · Blackwell 生态位</b><br><span style="font-size:11.5px;color:var(--text-faint)">2.5–15 PF FP8/FP4 · 144–288GB</span></td>
+            <td class="col-nv">B200 (192GB, 4.5 PF FP8 / 9 PF FP4)<br>B300 (288GB, 5 PF FP8 / 15 PF FP4)<br>B30A (单 Die 特供 144GB)</td>
+            <td style="color:var(--intl-dark);font-weight:600">AMD MI350X / MI355X (288GB, 5 PF FP8 / 10.1 PF FP4)<br>Google TPU Ironwood v7 (192GB, 4.6 PF FP8)<br>AWS Trainium3 (3nm, 144GB, 2.5 PF MXFP8/4)</td>
+            <td class="col-hw">Ascend 950DT (A5)<br>(144GB HiZQ 2.0 / 4 TB/s / 1 PF FP8 / 2 PF FP4 / 灵衢 2 TB/s)</td>
+            <td style="color:var(--text-dim)">沐曦 C600 等全国产新一代 144GB HBM3e 旗舰（峰值算力待官方公布）</td>
+          </tr>
+          <tr>
+            <td><b>第 4 代 · 下一代路线图</b><br><span style="font-size:11.5px;color:var(--text-faint)">HBM4/4e · 4–100 PF · 光电超节点</span></td>
+            <td class="col-nv">VR200 (288GB HBM4, 50 PF FP4)<br>Rubin Ultra (1TB HBM4e, 100 PF FP4)</td>
+            <td style="color:var(--intl-dark);font-weight:600">AMD MI400 / Helios 机柜路线图 (HBM4, 2026–2027)</td>
+            <td class="col-hw">Ascend 960DT (288GB / 9.6 TB/s / 4 PF FP4)<br>Ascend 970 (14.4 TB/s / 8 PF FP4 / UB 3.0)</td>
+            <td style="color:var(--text-dim)">多厂商演进至 HBM3e/HBM4 与千卡级自研超节点域</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. 海内外训练卡交互式多维排行图 -->
+  <section class="block accent-intl">
+    <h2>全球训练卡多维核心指标排行（支持海内外一键切换）</h2>
+    <p class="desc">大模型训练成败不仅看单卡算力，更取决于 <b>FP8/BF16 有效算力、单卡显存容量（决定最小并行切分）与卡间高速互联带宽（决定 TP/EP AllReduce 通信占比）</b>。点击任意条目即可直接加入底部横向对比栏。</p>
+    <div id="training-rank-chart"></div>
+  </section>
+
+  <!-- 3. 全球训练卡全量参数对比表 -->
+  <section class="block">
+    <h2>全球训练卡全量参数对比表</h2>
+    <p class="desc">覆盖全库全部 <b>训练/旗舰卡</b>（支持按 <b>仅看海外 / 仅看国产</b>、四大阵营、架构代际和关键字组合筛选；点击任意表头排序，勾选 2 款以上唤起跨国横向对比弹窗，或前往 <a href="calculator.html">显存估算与选型计算器 →</a> 直接测算集群所需卡数）。</p>
+
+    <div class="preset-bar">
+      <span class="preset-lbl">🌍 全球训练卡一键横评：</span>
+      <button class="preset-btn intl" data-ids="b300,b200,mi355x,tpu-ironwood,trainium3,gaudi-3-oam,ascend-950dt">🏆 全球现役旗舰大混战 (B300/B200/MI355X/Ironwood/Trn3/Gaudi3/950DT)</button>
+      <button class="preset-btn hw" data-ids="h100-sxm,h200-sxm,h800-sxm,b200,ascend-910b1,ascend-910c,ascend-950dt,cambricon-mlu590,kunlunxin-p800,mtt-s5000">🇨🇳 vs 🇺🇸 中美主力训练卡正面对比</button>
+      <button class="preset-btn intl" data-ids="h200-sxm,mi300x,mi325x,tpu-v5p,tpu-v6e,trainium2,gaudi-3-oam,ascend-910c">⚡ 2024–2025 商用主力训练卡横评</button>
+      <button class="preset-btn dom" data-ids="a100-sxm-80,a800-sxm-80,tpu-v5p,gaudi-2,ascend-910b1,cambricon-mlu590,kunlunxin-p800,metax-c550,hygon-k100-ai">🔬 A100 生态位海内外训练基座对决</button>
+      <button class="preset-btn" data-ids="vr200,rubin-ultra,ascend-960dt,ascend-970,mi355x,tpu-ironwood">🚀 下一代路线图巅峰对决 (Rubin vs 昇腾 960/970)</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索训练卡型号 / 厂商 / HBM / NVLink / 灵衢 / ICI / RoCE…">
+      <span class="chip chip-intl" id="chip-intl-only">仅看海外</span>
+      <span class="chip chip-hw" id="chip-domestic">仅看国产</span>
+      <span class="chip" data-vgroup="nvidia">NVIDIA</span>
+      <span class="chip chip-intl" data-vgroup="intl">海外其他</span>
+      <span class="chip chip-hw" data-vgroup="huawei">华为昇腾</span>
+      <span class="chip chip-dom" data-vgroup="domestic">国产其他</span>
+      <span class="chip" id="chip-china">NVIDIA 中国特供</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">按架构</span>
+      <span class="chip" data-arch="ampere">Ampere</span>
+      <span class="chip" data-arch="hopper">Hopper</span>
+      <span class="chip" data-arch="blackwell">Blackwell</span>
+      <span class="chip" data-arch="rubin">Rubin</span>
+      <span class="chip chip-intl" data-arch="cdna3">CDNA 3</span>
+      <span class="chip chip-intl" data-arch="cdna4">CDNA 4</span>
+      <span class="chip chip-intl" data-arch="tpu-v5">TPU v5</span>
+      <span class="chip chip-intl" data-arch="tpu-v6">TPU v6e</span>
+      <span class="chip chip-intl" data-arch="tpu-v7">TPU Ironwood</span>
+      <span class="chip chip-intl" data-arch="trainium">Trainium</span>
+      <span class="chip chip-intl" data-arch="gaudi">Gaudi</span>
+      <span class="chip chip-hw" data-arch="ascend-910b">昇腾 910B</span>
+      <span class="chip chip-hw" data-arch="ascend-910c">昇腾 910C</span>
+      <span class="chip chip-hw" data-arch="ascend-950">昇腾 950</span>
+      <span class="chip chip-hw" data-arch="ascend-960">昇腾 960</span>
+      <span class="chip chip-hw" data-arch="ascend-970">昇腾 970</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 训练卡选型工程洞察 -->
+  <section class="block">
+    <h2>全球训练卡选型四大工程维度</h2>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="ic-eyebrow">01 · Precision Shift</div>
+        <h3>从 BF16 到 FP8 / MXFP4：低精度硬件成为训练分水岭</h3>
+        <p>DeepSeek-V3/R1 证明了细粒度 <b>FP8 混合精度预训练</b> 的可行性，新一代训练卡（NVIDIA B200/B300、AMD MI355X、Google Ironwood、AWS Trainium3、华为 Ascend 950DT、摩尔线程 MTT S5000）全面转向原生 FP8 / MXFP8 与微缩放 FP4，相较老一代纯 BF16 芯片单卡有效吞吐实现 <b>3–10× 跃升</b>。</p>
+      </div>
+      <div class="insight-card intl">
+        <div class="ic-eyebrow">02 · Scale-Up Interconnect</div>
+        <h3>卡间互联决定大模型并行上限：六大协议同台竞技</h3>
+        <p>百亿到万亿参数训练高度受制于 TP/EP 集合通信：<b>NVIDIA NVLink 5/6 (1.8–3.6 TB/s)</b>、<b>AWS NeuronLink-v4 (2.56 TB/s)</b>、<b>华为灵衢 UB 2.0 (2.0 TB/s)</b>、<b>Google ICI 3D Torus + OCS (1.2 TB/s)</b>、<b>Intel 片上 24×200GbE RoCE v2 (1.2 TB/s)</b> 与 <b>AMD Infinity Fabric (1.075 TB/s)</b> 是评估集群 MFU 的核心硬指标。</p>
+      </div>
+      <div class="insight-card hw">
+        <div class="ic-eyebrow">03 · HBM Capacity &amp; Bandwidth</div>
+        <h3>单卡显存 64GB → 288GB：重塑训练切分策略</h3>
+        <p>单卡显存越高，同等模型所需的张量并行 (TP) 与流水线并行 (PP) 切分越少、激活重计算代价越低。<b>MI355X / B300 / VR200 / 昇腾 960DT</b> 均已跨入 <b>288GB HBM3e/HBM4</b> 时代，而国产主力现役（910B 64GB / 思元 590 &amp; 昆仑芯 P800 96GB / 910C 128GB / 950DT 144GB）正快速追赶。</p>
+      </div>
+      <div class="insight-card dom">
+        <div class="ic-eyebrow">04 · Chip vs SuperPoD</div>
+        <h3>单卡极致性能 vs 超节点系统补偿</h3>
+        <p>海外头部依靠 TSMC 3nm/4NP 与 CoWoS 保持单卡密度领先；国内在先进制程受限背景下，华为通过 <b>384 → 8,192 卡全光超节点</b>（CloudMatrix 384 / Atlas 950）拉大单一高速互联域规模以对冲单卡算力差，昆仑芯、寒武纪、沐曦、摩尔线程则围绕 <b>类 CUDA 易迁移 + 万卡集群工程化</b> 切入商业训练场景。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 型号卡片 (按海内外分块展示) -->
+  <section class="block accent-intl">
+    <h2>海外训练卡全景卡片（NVIDIA × AMD × Google TPU × AWS Trainium × Intel Gaudi）</h2>
+    <div class="card-grid" id="intl-train-cards"></div>
+  </section>
+
+  <section class="block accent-hw">
+    <h2>国产训练卡全景卡片（华为昇腾 × 8 家国产主力厂商）</h2>
+    <div class="card-grid" id="cn-train-cards"></div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中训练卡</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>全球训练卡横向对比 <span style="font-size:12px;color:var(--text-dim);font-weight:400">绿色 = 该行最优 · 算力均为 Dense 稠密值</span></h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：NVIDIA / AMD / Google Cloud TPU / AWS Neuron / Intel Gaudi 官方 Datasheet 与技术白皮书、华为官网与全联接大会 HC 2025/2026、以及各国产芯片厂商公开资料。算力统一为 Dense 稠密值（sparse ×2）。</p>
+  <p>欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 提交勘误或补充更多全球训练芯片数据。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { cats: ["train"] };
+window.PAGE_INIT = () => {
+  const trainGpus = GPUS.filter(g => g.cat === "train");
+  const intlTrain = trainGpus.filter(g => VENDORS[g.vendor].origin === "intl");
+  const cnTrain = trainGpus.filter(g => VENDORS[g.vendor].origin === "cn");
+  const fp8Train = trainGpus.filter(g => g.compute.fp8 != null);
+  const fp4Train = trainGpus.filter(g => g.compute.fp4 != null);
+
+  document.getElementById("hero-stats").innerHTML = [
+    [trainGpus.length, "款全球训练 / 旗舰卡", ""],
+    [intlTrain.length, "款海外训练卡 (NVIDIA/AMD/TPU/AWS/Intel)", "stat-intl"],
+    [cnTrain.length, "款国产训练卡 (华为昇腾 + 8 厂商)", "stat-hw"],
+    [fp8Train.length, "款支持原生 FP8 训练", ""],
+    [fp4Train.length, "款支持原生 FP4 / MXFP4", "stat-dom"],
+  ].map(([n, l, cls]) => `<div class="stat ${cls}"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+
+  renderTrainingRankChart("training-rank-chart");
+  renderCards("intl-train-cards", g => g.cat === "train" && VENDORS[g.vendor].origin === "intl");
+  renderCards("cn-train-cards", g => g.cat === "train" && VENDORS[g.vendor].origin === "cn");
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
