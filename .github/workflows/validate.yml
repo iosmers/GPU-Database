@@ -25,3 +25,4 @@ jobs:
           node --check assets/data.js
           node --check assets/app.js
           node --check assets/calculator.js
+          node --check assets/layout.js

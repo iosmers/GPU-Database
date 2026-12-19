@@ -89,6 +89,7 @@ GPU-Database/
 │   ├── data.js             # 核心数据集（VENDORS / ARCHS / CATS / GPUS / SYSTEMS）
 │   ├── app.js              # 表格、超节点对比、纯 SVG Roofline 与条形图交互引擎
 │   ├── calculator.js       # 显存估算与单卡/超节点智能推荐引擎
+│   ├── layout.js           # 全站共享布局：分组导航（桌面下拉 / 移动端折叠）、页脚站点地图、返回顶部
 │   └── style.css           # 全局样式与多厂商视觉体系（暖象牙底 × NVIDIA 绿 × 华为红 × 海外青 × 国产蓝）
 ├── scripts/
 │   └── validate-data.js    # 零依赖数据 Schema 校验脚本（CI 自动运行）
@@ -120,7 +121,7 @@ npx serve .
 
 ```bash
 node scripts/validate-data.js
-node --check assets/data.js && node --check assets/app.js && node --check assets/calculator.js
+node --check assets/data.js && node --check assets/app.js && node --check assets/calculator.js && node --check assets/layout.js
 ```
 
 ---

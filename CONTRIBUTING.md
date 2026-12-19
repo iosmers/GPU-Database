@@ -71,6 +71,7 @@
 - **保持零运行时外部依赖**：使用原生 HTML5 / CSS3 / ES6+ JS / 内联 SVG，不引入构建工具或外部 CDN 脚本，确保可完全离线打开。
 - **沿用视觉设计变量**：复用 [`assets/style.css`](assets/style.css) 顶部的 CSS 变量（`--bg`、`--green`、`--huawei`、`--domestic`、`--border` 等），保持暖象牙底 × 清晰阵营色的统一风格。
 - **兼容性**：确认桌面端和移动端（`<= 780px`）均能正常展示，表格、图表与导航栏无错位。
+- **新增页面**：导航由 [`assets/layout.js`](assets/layout.js) 统一生成，新增页面只需在其 `NAV` 数组中登记，并在页面中使用 `<nav class="topnav" id="topnav"></nav>` + `<script src="assets/layout.js"></script>`。
 
 ---
 
@@ -81,7 +82,7 @@
 node scripts/validate-data.js
 
 # 2. 检查前端脚本语法
-node --check assets/data.js && node --check assets/app.js && node --check assets/calculator.js
+node --check assets/data.js && node --check assets/app.js && node --check assets/calculator.js && node --check assets/layout.js
 
 # 3. 启动本地服务并打开浏览器检查受影响页面
 python3 -m http.server 8080

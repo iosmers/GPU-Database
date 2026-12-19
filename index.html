@@ -14,25 +14,8 @@
 </head>
 <body>
 
-<nav class="topnav">
-  <a class="brand" href="index.html">⬢ GPU-Database</a>
-  <a class="navlink active" href="index.html">总览对比</a>
-  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
-  <a class="navlink" href="systems.html">整机 / 超节点</a>
-  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
-  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
-  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
-  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
-  <span class="nav-sep" aria-hidden="true"></span>
-  <a class="navlink" href="ampere.html">Ampere</a>
-  <a class="navlink" href="hopper.html">Hopper</a>
-  <a class="navlink" href="blackwell.html">Blackwell</a>
-  <a class="navlink" href="rubin.html">Rubin</a>
-  <a class="navlink" href="training.html">训练卡</a>
-  <a class="navlink" href="inference.html">推理卡</a>
-  <a class="navlink" href="consumer.html">消费卡</a>
-  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
-</nav>
+<nav class="topnav" id="topnav"></nav>
+<script src="assets/layout.js"></script>
 
 <header class="page-head">
   <span class="eyebrow">AI Hardware &amp; SuperPoD Spec Explorer · 2026</span>
@@ -45,20 +28,44 @@
 <main>
   <section class="block">
     <h2>专题入口</h2>
-    <div class="cat-grid">
-      <a class="cat-card card-hw" href="huawei.html"><h3><span class="nav-dot hw"></span>华为昇腾 &amp; 超节点 (重点)</h3><p>910B/910C/950PR/950DT/960/970，自研 HBM、灵衢 UB、Hi-ONE NPO 与 Atlas 超节点全景</p></a>
-      <a class="cat-card card-intl" href="overseas.html"><h3><span class="nav-dot intl"></span>海外多厂商生态 (AMD/TPU/AWS/Intel)</h3><p>MI300X/MI325X/MI355X、TPU v5p/v6e/Ironwood、Trainium 2/3 与 Gaudi 2/3 全景横评</p></a>
-      <a class="cat-card card-calc" href="calculator.html"><h3><span class="nav-dot calc"></span>大模型显存估算 &amp; 选型计算器</h3><p>按参数量 (7B→671B MoE/1T)、精度与上下文估算显存，自动推荐单卡/多卡与超节点配置</p></a>
-      <a class="cat-card card-cmp" href="systems.html"><h3>整机 / 超节点全景</h3><p>NVL72/144/576 × 华为 Atlas SuperPoD × Google TPU Pod × AWS Trn3 UltraServer × 天池 512</p></a>
-      <a class="cat-card card-cmp" href="compare.html"><h3><span class="nav-dot cmp"></span>综合对比与 Roofline 图</h3><p>交互式算存比 Roofline 散点图、超节点多维条形图、单卡能效排行与工程架构洞察</p></a>
-      <a class="cat-card card-dom" href="domestic.html"><h3><span class="nav-dot dom"></span>国产 AI 芯片生态 (8 厂商)</h3><p>寒武纪思元、海光 DCU、沐曦曦云、摩尔线程 MTT、昆仑芯、壁仞、燧原、天数智芯公卡横评</p></a>
-      <a class="cat-card" href="ampere.html"><h3>Ampere (2020)</h3><p>A100 / A800 / A30 / A10：TF32 与 MIG 的开创者</p></a>
-      <a class="cat-card" href="hopper.html"><h3>Hopper (2022)</h3><p>H100 / H200 / H800 / H20：FP8 Transformer Engine 时代</p></a>
-      <a class="cat-card" href="blackwell.html"><h3>Blackwell (2024)</h3><p>B100 / B200 / B300 / GB200 / B30A：双 die 合封与 FP4</p></a>
-      <a class="cat-card" href="rubin.html"><h3>Rubin (2026)</h3><p>VR200 / Rubin CPX / Rubin Ultra：HBM4 与分离式推理</p></a>
-      <a class="cat-card card-cmp" href="training.html"><h3>全球训练卡对比 (海内外全阵营)</h3><p>49 款主力训练卡同台横评：NVIDIA × AMD × TPU × Trainium × Gaudi × 华为昇腾 × 国产 8 厂</p></a>
-      <a class="cat-card" href="inference.html"><h3>推理专用卡 (全厂商)</h3><p>T4 / L40S / Rubin CPX × 昇腾 310P/300I Duo/950PR × 思元 370 / 昆仑芯 R200</p></a>
-      <a class="cat-card" href="consumer.html"><h3>消费 / 工作站卡</h3><p>RTX 4090 / 5090 / RTX 6000 Ada / PRO 4000–6000 Blackwell：ECC 大显存与旁路选择</p></a>
+
+    <div class="cat-group">
+      <div class="cat-group-head"><span class="cat-group-title">核心工具</span><span class="cat-group-desc">选型、横评与系统级对比</span></div>
+      <div class="cat-grid cat-grid-feature">
+        <a class="cat-card card-calc" href="calculator.html"><h3><span class="nav-dot calc"></span>大模型显存估算 &amp; 选型计算器</h3><p>按参数量 (7B→671B MoE/1T)、精度与上下文估算显存，自动推荐单卡/多卡与超节点配置</p></a>
+        <a class="cat-card card-cmp" href="training.html"><h3>全球训练卡对比</h3><p>49 款主力训练卡同台横评：NVIDIA × AMD × TPU × Trainium × Gaudi × 华为昇腾 × 国产 8 厂</p></a>
+        <a class="cat-card card-cmp" href="compare.html"><h3><span class="nav-dot cmp"></span>综合对比与 Roofline 图</h3><p>交互式算存比 Roofline 散点图、超节点多维条形图、单卡能效排行与工程架构洞察</p></a>
+        <a class="cat-card card-cmp" href="systems.html"><h3>整机 / 超节点全景</h3><p>NVL72/144/576 × 华为 Atlas SuperPoD × Google TPU Pod × AWS Trn3 UltraServer × 天池 512</p></a>
+      </div>
+    </div>
+
+    <div class="cat-group">
+      <div class="cat-group-head"><span class="cat-group-title">厂商阵营</span><span class="cat-group-desc">海内外 14 家厂商专题</span></div>
+      <div class="cat-grid">
+        <a class="cat-card card-hw" href="huawei.html"><h3><span class="nav-dot hw"></span>华为昇腾 &amp; 超节点</h3><p>910B/910C/950PR/950DT/960/970，自研 HBM、灵衢 UB、Hi-ONE NPO 与 Atlas 超节点全景</p></a>
+        <a class="cat-card card-dom" href="domestic.html"><h3><span class="nav-dot dom"></span>国产 AI 芯片生态 (8 厂商)</h3><p>寒武纪思元、海光 DCU、沐曦曦云、摩尔线程 MTT、昆仑芯、壁仞、燧原、天数智芯公卡横评</p></a>
+        <a class="cat-card card-intl" href="overseas.html"><h3><span class="nav-dot intl"></span>海外多厂商生态</h3><p>AMD MI300X/MI325X/MI355X、TPU v5p/v6e/Ironwood、Trainium 2/3 与 Gaudi 2/3 全景横评</p></a>
+      </div>
+    </div>
+
+    <div class="cat-group-row">
+      <div class="cat-group">
+        <div class="cat-group-head"><span class="cat-group-title">按用途</span><span class="cat-group-desc">训练 / 推理 / 工作站</span></div>
+        <div class="cat-grid cat-grid-compact">
+          <a class="cat-card" href="training.html"><h3>训练卡</h3><p>海内外训练卡代际对位矩阵与多维排行</p></a>
+          <a class="cat-card" href="inference.html"><h3>推理专用卡</h3><p>T4 / L40S / Rubin CPX × 昇腾 310P / 950PR × 思元 370</p></a>
+          <a class="cat-card" href="consumer.html"><h3>消费 / 工作站卡</h3><p>RTX 4090 / 5090 / RTX 6000 Ada / PRO Blackwell</p></a>
+        </div>
+      </div>
+      <div class="cat-group">
+        <div class="cat-group-head"><span class="cat-group-title">NVIDIA 架构</span><span class="cat-group-desc">2020 → 2026 代际演进</span></div>
+        <div class="cat-grid cat-grid-compact">
+          <a class="cat-card" href="ampere.html"><h3>Ampere · 2020</h3><p>A100 / A800 / A30：TF32 与 MIG</p></a>
+          <a class="cat-card" href="hopper.html"><h3>Hopper · 2022</h3><p>H100 / H200 / H20：FP8 Transformer Engine</p></a>
+          <a class="cat-card" href="blackwell.html"><h3>Blackwell · 2024</h3><p>B200 / B300 / GB200：双 die 与 FP4</p></a>
+          <a class="cat-card" href="rubin.html"><h3>Rubin · 2026</h3><p>VR200 / Rubin CPX / Ultra：HBM4</p></a>
+        </div>
+      </div>
     </div>
   </section>
 
