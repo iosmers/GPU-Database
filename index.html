@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GPU-Database · AI 算力芯片与超节点参数速查 (NVIDIA × 华为昇腾 × 国产芯片)</title>
-<meta name="description" content="覆盖 NVIDIA (Volta→Rubin)、华为昇腾 (910A→950/960/970 与 Atlas 900/950/960E 超节点) 及 8 家国产主流 AI 芯片的开源硬件参数库与综合对比工具，算力统一为稠密值。">
-<meta property="og:title" content="GPU-Database · AI 算力芯片与超节点参数速查">
-<meta property="og:description" content="NVIDIA × 华为昇腾 × 国产主流 AI 芯片与超节点系统全量参数对比，零外部依赖开源免费。">
+<title>GPU-Database · AI 算力芯片、超节点参数速查与显存选型计算器</title>
+<meta name="description" content="覆盖 NVIDIA (Volta→Rubin)、AMD Instinct (MI300X/MI325X/MI355X)、Google TPU (v5/v6e/Ironwood)、AWS Trainium、Intel Gaudi、华为昇腾及 8 家国产 AI 芯片的开源硬件参数库与显存计算器，算力统一为稠密值。">
+<meta property="og:title" content="GPU-Database · 全球 AI 算力芯片、超节点参数速查与显存计算器">
+<meta property="og:description" content="NVIDIA × AMD/TPU/Trainium/Gaudi × 华为昇腾 × 国产主流 AI 芯片全量参数对比与大模型显存选型计算器，零外部依赖开源免费。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gpu-database.netlify.app/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%2376b900'/%3E%3C/svg%3E">
@@ -21,6 +21,8 @@
   <a class="navlink" href="systems.html">整机 / 超节点</a>
   <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
   <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
   <span class="nav-sep" aria-hidden="true"></span>
   <a class="navlink" href="ampere.html">Ampere</a>
   <a class="navlink" href="hopper.html">Hopper</a>
@@ -33,8 +35,8 @@
 
 <header class="page-head">
   <span class="eyebrow">AI Hardware &amp; SuperPoD Spec Explorer · 2026</span>
-  <h1>AI 算力芯片与超节点 <span class="accent">NVIDIA</span> × <span class="accent-hw">华为昇腾</span> × <span class="accent-dom">国产芯片</span></h1>
-  <p class="sub">面向 AI Infra 与大模型训推工程师的统一口径硬件数据库：完整收录 <b>NVIDIA (Volta → Rubin)</b>、<b>华为昇腾全系 (910A → 910C → 950/960/970) 与 Atlas 超节点 (CloudMatrix 384 / Atlas 950 / 960E NPO)</b>，以及<b>寒武纪、海光、沐曦、摩尔线程、昆仑芯、壁仞、燧原、天数智芯</b>公开资料参数。
+  <h1>AI 算力芯片与超节点 <span class="accent">NVIDIA</span> × <span class="accent-intl">海外多厂商</span> × <span class="accent-hw">华为昇腾</span> × <span class="accent-dom">国产芯片</span></h1>
+  <p class="sub">面向 AI Infra 与大模型训推工程师的统一口径硬件数据库：完整收录 <b>NVIDIA (Volta → Rubin)</b>、<b>AMD Instinct (MI300X/MI325X/MI350X/MI355X)</b>、<b>Google TPU (v5e/v5p/v6e/Ironwood)</b>、<b>AWS Trainium (1/2/3)</b>、<b>Intel Gaudi (2/3)</b>、<b>华为昇腾全系与 Atlas 超节点</b>，以及<b>8 家国产主流 AI 芯片</b>公开资料参数，并内置<b>大模型显存估算与选型计算器</b>。
   算力统一为 <b>稠密 (Dense)</b> 值，点击表头排序，勾选任意型号即可跨厂商横向对比。</p>
   <div class="hero-stats" id="hero-stats"></div>
 </header>
@@ -44,7 +46,9 @@
     <h2>专题入口</h2>
     <div class="cat-grid">
       <a class="cat-card card-hw" href="huawei.html"><h3><span class="nav-dot hw"></span>华为昇腾 &amp; 超节点 (重点)</h3><p>910B/910C/950PR/950DT/960/970，自研 HBM、灵衢 UB、Hi-ONE NPO 与 Atlas 超节点全景</p></a>
-      <a class="cat-card card-cmp" href="systems.html"><h3>整机 / 超节点全景</h3><p>GB200/300 NVL72、VR NVL144/576 同台对决 CloudMatrix 384、Atlas 950/960E、天池 512</p></a>
+      <a class="cat-card card-intl" href="overseas.html"><h3><span class="nav-dot intl"></span>海外多厂商生态 (AMD/TPU/AWS/Intel)</h3><p>MI300X/MI325X/MI355X、TPU v5p/v6e/Ironwood、Trainium 2/3 与 Gaudi 2/3 全景横评</p></a>
+      <a class="cat-card card-calc" href="calculator.html"><h3><span class="nav-dot calc"></span>大模型显存估算 &amp; 选型计算器</h3><p>按参数量 (7B→671B MoE/1T)、精度与上下文估算显存，自动推荐单卡/多卡与超节点配置</p></a>
+      <a class="cat-card card-cmp" href="systems.html"><h3>整机 / 超节点全景</h3><p>NVL72/144/576 × 华为 Atlas SuperPoD × Google TPU Pod × AWS Trn3 UltraServer × 天池 512</p></a>
       <a class="cat-card card-cmp" href="compare.html"><h3><span class="nav-dot cmp"></span>综合对比与 Roofline 图</h3><p>交互式算存比 Roofline 散点图、超节点多维条形图、单卡能效排行与工程架构洞察</p></a>
       <a class="cat-card card-dom" href="domestic.html"><h3><span class="nav-dot dom"></span>国产 AI 芯片生态 (8 厂商)</h3><p>寒武纪思元、海光 DCU、沐曦曦云、摩尔线程 MTT、昆仑芯、壁仞、燧原、天数智芯公卡横评</p></a>
       <a class="cat-card" href="ampere.html"><h3>Ampere (2020)</h3><p>A100 / A800 / A30 / A10：TF32 与 MIG 的开创者</p></a>
@@ -62,15 +66,17 @@
 
     <div class="preset-bar">
       <span class="preset-lbl">⚡ 快捷跨厂商对比：</span>
+      <button class="preset-btn intl" data-ids="mi355x,tpu-ironwood,trainium3,gaudi-3-oam,b200,b300,ascend-950dt">🌍 全球旗舰大混战 (MI355X/Ironwood/Trn3/Gaudi3/B200/950DT)</button>
       <button class="preset-btn hw" data-ids="ascend-910b1,ascend-910c,ascend-950dt,ascend-960dt,h100-sxm,h200-sxm,b200,vr200">🔥 华为昇腾 vs NVIDIA 旗舰单卡</button>
-      <button class="preset-btn hw" data-ids="ascend-950pr,ascend-950dt,h20,b30a,rubin-cpx">⚡ PD 分离 &amp; 推理核心卡</button>
+      <button class="preset-btn intl" data-ids="mi300x,mi325x,mi355x,h200-sxm,b200,b300">AMD Instinct vs NVIDIA H200/Blackwell</button>
       <button class="preset-btn dom" data-ids="ascend-910b1,ascend-910c,cambricon-mlu590,kunlunxin-p800,mtt-s5000,metax-c550,hygon-k100-ai,biren-br100">🇨🇳 国产主流训练卡大横评</button>
-      <button class="preset-btn" data-ids="a100-sxm-80,a800-sxm-80,ascend-910b1,cambricon-mlu590,kunlunxin-p800,metax-c550">A100 生态位国产替代对比</button>
+      <button class="preset-btn" data-ids="ascend-950pr,ascend-950dt,h20,b30a,rubin-cpx,tpu-v5e,gaudi-3-pcie">⚡ 推理与 PD 分离核心卡</button>
     </div>
 
     <div class="toolbar">
-      <input type="search" id="search-box" placeholder="搜索型号 / 厂商 / 显存 / 灵衢 / NVLink…">
+      <input type="search" id="search-box" placeholder="搜索型号 / 厂商 / 显存 / 灵衢 / NVLink / TPU / MI355X…">
       <span class="chip" data-vgroup="nvidia">NVIDIA</span>
+      <span class="chip chip-intl" data-vgroup="intl">海外其他</span>
       <span class="chip chip-hw" data-vgroup="huawei">华为昇腾</span>
       <span class="chip chip-dom" data-vgroup="domestic">国产其他</span>
       <span class="chip chip-hw" id="chip-domestic">仅看国产</span>
@@ -84,6 +90,11 @@
       <span class="chip" data-arch="hopper">Hopper</span>
       <span class="chip" data-arch="blackwell">Blackwell</span>
       <span class="chip" data-arch="rubin">Rubin</span>
+      <span class="chip chip-intl" data-arch="cdna3">CDNA 3</span>
+      <span class="chip chip-intl" data-arch="cdna4">CDNA 4</span>
+      <span class="chip chip-intl" data-arch="tpu-v7">TPU Ironwood</span>
+      <span class="chip chip-intl" data-arch="trainium">Trainium</span>
+      <span class="chip chip-intl" data-arch="gaudi">Gaudi</span>
       <span class="chip chip-hw" data-arch="ascend-910b">昇腾 910B</span>
       <span class="chip chip-hw" data-arch="ascend-910c">昇腾 910C</span>
       <span class="chip chip-hw" data-arch="ascend-950">昇腾 950</span>
@@ -118,7 +129,7 @@
 </div>
 
 <footer class="site-foot">
-  <p>数据来源：NVIDIA 官方 Datasheet / GTC 发布会、华为官网 / 全联接大会 HC 2025 &amp; 2026、以及各国产厂商公开产品白皮书，整理更新于 2026-12。算力统一为 Dense 稠密值（sparse ×2）。</p>
+  <p>数据来源：NVIDIA / AMD / Google Cloud TPU / AWS Neuron / Intel Gaudi 官方 Datasheet 与架构文档、华为官网 / 全联接大会 HC 2025 &amp; 2026、以及各国产厂商公开产品白皮书，整理更新于 2026-12。算力统一为 Dense 稠密值（sparse ×2）。</p>
   <p>本站基于 MIT 协议开源，纯原生 HTML/CSS/JS 零外部依赖。欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> Star、提交 <a href="https://github.com/iosmers/GPU-Database/issues" target="_blank" rel="noopener">Issue 勘误</a> 或发起 PR。</p>
 </footer>
 

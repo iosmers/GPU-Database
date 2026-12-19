@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型显存估算与单卡/超节点选型计算器 · GPU-Database</title>
+<meta name="description" content="AI Infra 工程计算小工具：按大模型参数量（7B/32B/70B/235B/405B/DeepSeek 671B MoE/1T）、精度、GQA/MLA KV Cache、LoRA 与全参数训练自动估算显存占用，并实时推荐 NVIDIA / AMD / Google TPU / AWS Trainium / Intel Gaudi / 华为昇腾 / 国产芯片单卡与超节点配置。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%23b45309'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-calc">
+
+<nav class="topnav">
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc active" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
+  <span class="nav-sep" aria-hidden="true"></span>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">AI Infra Engineering Tool · VRAM Estimator &amp; Sizer</span>
+  <h1>大模型显存估算 &amp; <span class="accent-calc">单卡 / 超节点选型计算器</span></h1>
+  <p class="sub">输入模型参数量（支持 <b>Dense 稠密</b> 与 <b>MoE 稀疏专家 + MLA 潜注意力</b>）、推理/微调/全参训练模式与上下文并发，实时拆解 <b>权重 + KV Cache / 优化器梯度 + 激活值 + 框架冗余</b>，并基于全库 <b>14 家厂商芯片与 24 套整机/超节点</b> 自动生成所需卡数、并行拓扑、理论 Decode 带宽上限与推荐方案。</p>
+
+  <div class="preset-bar" id="calc-presets" style="margin-top:20px"></div>
+</header>
+
+<main>
+  <div class="calc-layout">
+    <!-- 左侧：工程参数配置 -->
+    <aside class="calc-panel">
+      <h3>
+        <span>参数配置</span>
+        <span style="font-size:11.5px;color:var(--text-faint);font-weight:500" id="lbl-geom-val">61 层 · d=7168</span>
+      </h3>
+
+      <div class="calc-mode-tabs">
+        <button class="calc-mode-btn on" data-mode="infer">推理部署</button>
+        <button class="calc-mode-btn" data-mode="lora">LoRA / QLoRA</button>
+        <button class="calc-mode-btn" data-mode="train">全参训练</button>
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label"><span>模型架构</span></div>
+        <div class="calc-seg">
+          <button data-arch-type="dense">Dense 稠密</button>
+          <button class="on" data-arch-type="moe">MoE 稀疏专家</button>
+        </div>
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label">
+          <span>总参数量 (Billion)</span>
+          <span class="val-badge" id="lbl-total-b-val">671 B</span>
+        </div>
+        <input class="calc-input calc-input-num" type="number" id="inp-total-b" min="0.5" max="10000" step="0.5" value="671">
+        <input class="calc-range" type="range" id="rng-total-b" min="1" max="1000" step="1" value="671">
+      </div>
+
+      <div class="calc-field" id="field-moe-active">
+        <div class="calc-label"><span>每 Token 激活参数量 (Active B)</span></div>
+        <input class="calc-input calc-input-num" type="number" id="inp-active-b" min="0.5" max="10000" step="0.5" value="37">
+        <div class="calc-hint">MoE 权重按总参数量占显存，Decode 访存带宽按激活参数量估算。</div>
+      </div>
+
+      <div class="calc-field">
+        <div class="calc-label"><span>权重精度</span></div>
+        <div class="calc-seg">
+          <button data-wprec="fp32">FP32 (4B)</button>
+          <button data-wprec="bf16">BF16 (2B)</button>
+          <button class="on" data-wprec="fp8">FP8/INT8 (1B)</button>
+          <button data-wprec="fp4">FP4/INT4 (0.5B)</button>
+        </div>
+      </div>
+
+      <hr class="calc-divider">
+
+      <div class="calc-field-row">
+        <div class="calc-field">
+          <div class="calc-label"><span>上下文长度 (Context)</span></div>
+          <select class="calc-select" id="sel-seq">
+            <option value="2048">2K (2,048)</option>
+            <option value="4096">4K (4,096)</option>
+            <option value="8192">8K (8,192)</option>
+            <option value="16384">16K (16,384)</option>
+            <option value="32768" selected>32K (32,768)</option>
+            <option value="65536">64K (65,536)</option>
+            <option value="131072">128K (131,072)</option>
+            <option value="262144">256K (262,144)</option>
+            <option value="1048576">1M (1,048,576)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <div class="calc-label"><span id="lbl-batch-title">并发请求数 (Batch Size)</span></div>
+          <input class="calc-input calc-input-num" type="number" id="inp-batch" min="1" max="4096" step="1" value="32">
+        </div>
+      </div>
+
+      <!-- 推理专属配置 -->
+      <div id="group-infer-opts">
+        <div class="calc-field">
+          <div class="calc-label"><span>注意力机制 (影响 KV Cache)</span></div>
+          <select class="calc-select" id="sel-attn">
+            <option value="mha">MHA (标准多头 1:1)</option>
+            <option value="gqa4">GQA 1/4 (Llama 8B 级)</option>
+            <option value="gqa5">GQA 1/5 (Qwen 32B 级)</option>
+            <option value="gqa8">GQA 1/8 (Llama 70B 主流)</option>
+            <option value="gqa16">GQA 1/16 (405B / 235B 级)</option>
+            <option value="mla" selected>MLA (DeepSeek 潜注意力 ~93% 压缩)</option>
+          </select>
+        </div>
+
+        <div class="calc-field">
+          <div class="calc-label"><span>KV Cache 精度</span></div>
+          <div class="calc-seg">
+            <button data-kvprec="bf16">BF16/FP16 (2B)</button>
+            <button class="on" data-kvprec="fp8">FP8 (1B)</button>
+            <button data-kvprec="fp4">INT4 (0.5B)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 训练/LoRA 专属配置 -->
+      <div id="group-train-opts" style="display:none">
+        <div class="calc-field" id="field-lora-rank">
+          <div class="calc-label"><span>LoRA Rank (r)</span></div>
+          <select class="calc-select" id="sel-lora-rank">
+            <option value="8">r = 8 (轻量微调)</option>
+            <option value="16" selected>r = 16 (主流默认)</option>
+            <option value="32">r = 32 (中等容量)</option>
+            <option value="64">r = 64 (高秩微调)</option>
+          </select>
+        </div>
+
+        <div class="calc-field">
+          <div class="calc-label"><span>优化器状态口径</span></div>
+          <select class="calc-select" id="sel-optimizer">
+            <option value="adamw_fp32" selected>AdamW 混合精度 (FP32 Master+m+v, 12B/参)</option>
+            <option value="adamw_bf16">AdamW 纯 BF16 (无 FP32 Master, 4B/参)</option>
+            <option value="adamw_8bit">8-bit AdamW (m+v 量化, 2B/参)</option>
+          </select>
+        </div>
+
+        <div class="calc-field">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer">
+            <input type="checkbox" id="chk-grad-ckpt" checked style="accent-color:var(--calc);width:15px;height:15px">
+            <span>开启 Activation Checkpointing (梯度检查点)</span>
+          </label>
+          <div class="calc-hint">开启后激活显存大幅降低（约 5–10×），是 32B+ 模型训练的标准配置。</div>
+        </div>
+      </div>
+
+      <hr class="calc-divider">
+
+      <div class="calc-field-row">
+        <div class="calc-field">
+          <div class="calc-label"><span>层数 (Layers)</span></div>
+          <input class="calc-input calc-input-num" type="number" id="inp-layers" min="1" max="256" value="61">
+        </div>
+        <div class="calc-field">
+          <div class="calc-label"><span>隐藏维度 (Hidden)</span></div>
+          <input class="calc-input calc-input-num" type="number" id="inp-hidden" min="256" max="32768" step="256" value="7168">
+        </div>
+      </div>
+
+      <div class="calc-field" style="margin-bottom:0">
+        <div class="calc-label">
+          <span>系统/碎片/CUDA Graph 安全冗余</span>
+          <span class="val-badge" id="lbl-overhead-val">15%</span>
+        </div>
+        <input class="calc-range" type="range" id="rng-overhead" min="5" max="30" step="1" value="15">
+      </div>
+    </aside>
+
+    <!-- 右侧：实时显存拆解 + 硬件推荐 -->
+    <div>
+      <div class="calc-panel" style="margin-bottom:20px">
+        <h3><span>显存占用拆解结果</span></h3>
+        <div class="calc-summary-grid" id="calc-kpis"></div>
+        <div class="vram-bar-wrap">
+          <div class="vram-bar" id="vram-bar"></div>
+          <div class="vram-legend" id="vram-legend"></div>
+        </div>
+        <div class="calc-formula-box" id="calc-formula"></div>
+      </div>
+
+      <div class="calc-panel">
+        <h3>
+          <span>硬件配置智能推荐</span>
+          <div class="calc-seg" style="width:auto">
+            <button class="on" id="tab-rec-gpus" data-rec-tab="gpus">单卡 / 多卡服务器推荐</button>
+            <button id="tab-rec-sys" data-rec-tab="systems">整机 / 超节点推荐</button>
+          </div>
+        </h3>
+
+        <div class="toolbar" style="margin-top:4px">
+          <span class="chip on" data-rec-scope="all">全部阵营</span>
+          <span class="chip" data-rec-scope="nvidia">NVIDIA</span>
+          <span class="chip chip-intl" data-rec-scope="intl">海外其他</span>
+          <span class="chip chip-hw" data-rec-scope="huawei">华为昇腾</span>
+          <span class="chip chip-dom" data-rec-scope="domestic">国产其他</span>
+          <span class="chip chip-hw" data-rec-scope="cn">仅看国产</span>
+          <span class="chip chip-calc" id="chip-hide-future">排除未上市</span>
+          <span class="chip on" id="chip-inc-consumer">含消费/工作站卡</span>
+          <span class="spacer"></span>
+          <select class="calc-select" id="sel-gpu-sort" style="width:auto;min-width:155px;padding:5px 10px;font-size:12px">
+            <option value="recommended">排序：综合推荐度</option>
+            <option value="cards">排序：所需卡数最少</option>
+            <option value="decode">排序：Decode 带宽最高</option>
+            <option value="compute">排序：总算力最高</option>
+            <option value="power">排序：总功耗最低</option>
+          </select>
+        </div>
+
+        <div id="rec-gpus-panel">
+          <div class="rec-grid" id="rec-gpu-grid"></div>
+        </div>
+
+        <div id="rec-sys-panel" style="display:none">
+          <div class="rec-grid" id="rec-sys-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中芯片</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="cmp-bar" id="sys-cmp-bar" style="bottom:78px">
+  <div class="picked"></div>
+  <button class="btn">对比选中系统</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>横向对比</h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>工程说明：本工具按十进制 GB 估算模型权重与显存占用（偏保守以降低 OOM 风险），多卡卡数自动对齐 1/2/4/8 及 8 卡节点整数倍以适配 TP/EP/FSDP 并行。单路 Decode 速度为显存带宽 Roofline 理论估算值，实际吞吐还受算子融合、PD 分离与 MoE All-to-All 通信影响。</p>
+  <p>欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 反馈公式建议或提交 PR。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/calculator.js"></script>
+<script>
+window.PAGE_INIT = () => {
+  if (window.initCalculator) window.initCalculator();
+};
+</script>
+</body>
+</html>

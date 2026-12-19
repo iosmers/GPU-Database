@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海外多厂商 AI 芯片生态 (AMD / Google TPU / AWS Trainium / Intel Gaudi) · GPU-Database</title>
+<meta name="description" content="AMD Instinct MI300X/MI325X/MI350X/MI355X、Google TPU v5e/v5p/v6e/Ironwood、AWS Trainium 1/2/3 与 Intel Gaudi 2/3 官方稠密算力、显存带宽、互联及超节点 Pod 参数对比。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%230f766e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="theme-intl">
+
+<nav class="topnav">
+  <a class="brand" href="index.html">⬢ GPU-Database</a>
+  <a class="navlink" href="index.html">总览对比</a>
+  <a class="navlink nav-huawei" href="huawei.html"><span class="nav-dot hw"></span>华为昇腾</a>
+  <a class="navlink" href="systems.html">整机 / 超节点</a>
+  <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
+  <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl active" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
+  <span class="nav-sep" aria-hidden="true"></span>
+  <a class="navlink" href="ampere.html">Ampere</a>
+  <a class="navlink" href="hopper.html">Hopper</a>
+  <a class="navlink" href="blackwell.html">Blackwell</a>
+  <a class="navlink" href="rubin.html">Rubin</a>
+  <a class="navlink" href="inference.html">推理卡</a>
+  <a class="navlink" href="consumer.html">消费卡</a>
+  <a class="nav-gh" href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+</nav>
+
+<header class="page-head">
+  <span class="eyebrow">Global Non-NVIDIA Ecosystem · AMD · Google · AWS · Intel</span>
+  <h1>海外多厂商 AI 芯片生态 <span class="accent-intl">(AMD / TPU / Trainium / Gaudi)</span></h1>
+  <p class="sub">打破 NVIDIA 单极垄断的四大海外主力路线：<b>AMD Instinct (CDNA 3 → CDNA 4)</b> 主打大显存通用 GPGPU 与开放 ROCm；<b>Google Cloud TPU (v5e/v5p → v6e → Ironwood v7)</b> 以 3D Torus + OCS 全光交换打造 9,216 芯 42.5 EF 超大规模 Pod；<b>AWS Trainium (Trn1 → Trn2 → 3nm Trn3)</b> 深度绑定云原生 UltraServer；<b>Intel Gaudi (2 / 3)</b> 通过片上原生 24×200GbE RoCE v2 推行标准以太网开放互联。所有算力均严格统一为 <b>Dense（稠密）</b> 口径。</p>
+  <div class="hero-stats" id="hero-stats" data-custom="true"></div>
+</header>
+
+<main>
+  <!-- 1. 四大海外厂商架构图谱 -->
+  <section class="block accent-intl">
+    <h2>四大海外主力厂商技术路线与软件栈</h2>
+    <div class="vendor-grid">
+      <div class="vendor-card intl">
+        <div class="vc-head"><h3>AMD Instinct (CDNA 3 / 4)</h3><span class="vc-stack">ROCm / HIP / vLLM / SGLang</span></div>
+        <p>最接近 NVIDIA CUDA 体验的开放 GPGPU 阵营。MI300X (192GB) / MI325X (256GB) 以大显存破局；3nm CDNA 4 旗舰 <b>MI355X</b> 将 HBM3e 提至 288GB / 8 TB/s，首发原生 MXFP4 达 10.1 PF 稠密算力。</p>
+      </div>
+      <div class="vendor-card intl">
+        <div class="vc-head"><h3>Google Cloud TPU</h3><span class="vc-stack">XLA / JAX / PyTorch/XLA / Pathways</span></div>
+        <p>脉动阵列 + SparseCore + ICI 光电互联的鼻祖。<b>TPU v5p</b> (8,960 芯) 与第 7 代 <b>Ironwood (TPU7x)</b> (9,216 芯, 42.5 EF FP8, 1.77 PB HBM3e) 依托 OCS 动态光开关重构 3D Torus，构成超大规模 Pod 标杆。</p>
+      </div>
+      <div class="vendor-card intl">
+        <div class="vc-head"><h3>AWS Trainium</h3><span class="vc-stack">AWS Neuron SDK / NKI / EFA</span></div>
+        <p>云巨头性价比自研 ASIC 典范。<b>Trainium2</b> 支撑 Anthropic 超大规模集群；3nm <b>Trainium3</b> 单芯达 2.52 PF MXFP8/MXFP4 + 144GB HBM3e，<b>Trn3 UltraServer</b> (144 芯) 总显存 20.7 TB 直指 GB300 NVL72。</p>
+      </div>
+      <div class="vendor-card intl">
+        <div class="vc-head"><h3>Intel Gaudi</h3><span class="vc-stack">PyTorch / SynapseAI / 开放以太网</span></div>
+        <p>主打开放标准以太网降本。<b>Gaudi 3</b> (5nm 双 Die + 128GB HBM2e + 96MB 片上 SRAM) 片上原生集成 <b>24×200GbE RoCE v2</b> (1.2 TB/s)，无需专有交换机即可横向扩展，同时提供 900W OAM 与 600W PCIe 双形态。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 海外多厂商参数对比表 -->
+  <section class="block accent-intl">
+    <h2>海外非英伟达 AI 芯片全量参数对比表</h2>
+    <p class="desc">支持按厂商（AMD / Google / AWS / Intel）或架构代际筛选，也可点击下方预设按钮直接与 <b>NVIDIA B200/B300/H200</b> 及 <b>华为昇腾 950DT</b> 发起跨阵营弹窗横评。</p>
+
+    <div class="preset-bar">
+      <span class="preset-lbl">⚡ 跨阵营巅峰对比：</span>
+      <button class="preset-btn intl" data-ids="mi355x,tpu-ironwood,trainium3,gaudi-3-oam,b200,b300,ascend-950dt">🌍 全球旗舰单卡大混战 (MI355X / Ironwood / Trn3 / Gaudi 3 / B200 / 950DT)</button>
+      <button class="preset-btn intl" data-ids="mi300x,mi325x,mi350x,mi355x,h200-sxm,b200,b300">🔴 AMD Instinct 全系 vs NVIDIA H200 / Blackwell</button>
+      <button class="preset-btn intl" data-ids="tpu-v5e,tpu-v5p,tpu-v6e,tpu-ironwood,trainium1,trainium2,trainium3">☁️ 云巨头自研 ASIC (Google TPU vs AWS Trainium)</button>
+      <button class="preset-btn intl" data-kind="system" data-ids="google-tpu-ironwood-pod,aws-trn3-ultraserver,amd-mi355x-8x,gb200-nvl72,gb300-nvl72,atlas-950-8192">🏛️ 全球超节点横评 (TPU Ironwood / Trn3 / NVL72 / Atlas 950)</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="搜索型号 / AMD / TPU / Trainium / Gaudi / RoCE…">
+      <span class="chip chip-intl" data-vendor="amd">AMD Instinct</span>
+      <span class="chip chip-intl" data-vendor="google">Google TPU</span>
+      <span class="chip chip-intl" data-vendor="aws">AWS Trainium</span>
+      <span class="chip chip-intl" data-vendor="intel">Intel Gaudi</span>
+      <span class="chip" data-cat="train">训练/旗舰</span>
+      <span class="chip" data-cat="infer">推理专用</span>
+      <span class="spacer"></span>
+      <span class="count" id="row-count"></span>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">按架构</span>
+      <span class="chip chip-intl" data-arch="cdna3">CDNA 3</span>
+      <span class="chip chip-intl" data-arch="cdna4">CDNA 4</span>
+      <span class="chip chip-intl" data-arch="tpu-v5">TPU v5</span>
+      <span class="chip chip-intl" data-arch="tpu-v6">TPU v6e</span>
+      <span class="chip chip-intl" data-arch="tpu-v7">TPU v7 Ironwood</span>
+      <span class="chip chip-intl" data-arch="trainium">Trainium</span>
+      <span class="chip chip-intl" data-arch="gaudi">Gaudi</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="gpu-table">
+        <thead id="gpu-table-head"></thead>
+        <tbody id="gpu-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 海外芯片详情卡片 -->
+  <section class="block accent-intl">
+    <h2>海外多厂商芯片详情卡片</h2>
+    <div class="card-grid" id="intl-cards"></div>
+  </section>
+
+  <!-- 4. 海外整机与超节点方案 -->
+  <section class="block accent-intl">
+    <h2>海外多厂商整机与超节点 / Pod 系统</h2>
+    <p class="desc">涵盖 <b>Google TPU v5p / v6e / Ironwood Pod</b>、<b>AWS Trn2 / Trn3 UltraServer</b> 以及 <b>AMD MI300X / MI355X</b> 与 <b>Intel Gaudi 3</b> 标准 8 卡节点；完整全厂商系统对比请参阅 <a href="systems.html">整机 / 超节点全景页 →</a></p>
+    <div class="card-grid" id="intl-sys-cards" style="grid-template-columns: repeat(auto-fill, minmax(430px, 1fr))"></div>
+  </section>
+</main>
+
+<div class="cmp-bar" id="cmp-bar">
+  <div class="picked"></div>
+  <button class="btn">对比选中芯片</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="cmp-bar" id="sys-cmp-bar" style="bottom:78px">
+  <div class="picked"></div>
+  <button class="btn">对比选中系统</button>
+  <button class="btn ghost">清空</button>
+</div>
+<div class="modal-mask" id="cmp-modal">
+  <div class="modal">
+    <span class="close">✕</span>
+    <h2>横向对比</h2>
+    <div style="overflow-x:auto"><table class="cmp-table"></table></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  <p>数据来源：AMD Instinct 官方 Datasheet、Google Cloud TPU 官方文档、AWS Neuron 官方架构文档及 Intel Gaudi 3 技术白皮书 (Rev.3)。所有算力统一折算为 Dense 稠密值。</p>
+  <p>欢迎前往 <a href="https://github.com/iosmers/GPU-Database" target="_blank" rel="noopener">GitHub 仓库</a> 提交新卡勘误或补充更多海外加速器。</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script>
+window.PAGE_CONFIG = { vgroups: ["intl"] };
+window.PAGE_INIT = () => {
+  const intlGpus = GPUS.filter(g => getVGroup(g.vendor) === "intl");
+  const intlVendors = Object.values(VENDORS).filter(v => v.group === "intl").length;
+  const intlSys = SYSTEMS.filter(s => getVGroup(s.vendor) === "intl");
+  const intlSupers = intlSys.filter(s => s.supernode).length;
+  document.getElementById("hero-stats").innerHTML = [
+    [intlVendors, "家海外主力厂商 (AMD/Google/AWS/Intel)", "stat-intl"],
+    [intlGpus.length, "款海外加速芯片", "stat-intl"],
+    [intlSys.length, `套整机与超节点 (含 ${intlSupers} 套超节点/Pod)`, "stat-intl"],
+    ["42.5 EF", "Ironwood 单 Pod FP8 峰值", "stat-intl"],
+  ].map(([n, l, cls]) => `<div class="stat ${cls}"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+
+  renderCards("intl-cards", g => getVGroup(g.vendor) === "intl");
+  renderSystems("intl-sys-cards", s => getVGroup(s.vendor) === "intl");
+};
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

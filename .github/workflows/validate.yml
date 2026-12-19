@@ -24,3 +24,4 @@ jobs:
         run: |
           node --check assets/data.js
           node --check assets/app.js
+          node --check assets/calculator.js

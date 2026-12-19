@@ -17,6 +17,8 @@
   <a class="navlink active" href="systems.html">整机 / 超节点</a>
   <a class="navlink" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
   <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
   <span class="nav-sep" aria-hidden="true"></span>
   <a class="navlink" href="ampere.html">Ampere</a>
   <a class="navlink" href="hopper.html">Hopper</a>
@@ -29,15 +31,16 @@
 
 <header class="page-head">
   <span class="eyebrow">Category · Systems &amp; SuperPoDs</span>
-  <h1>整机 / 超节点全景 <span class="accent">(NVL 机柜</span> × <span class="accent-hw">华为 Atlas SuperPoD)</span></h1>
-  <p class="sub">大模型算力采购单位已从「台 (8卡)」全面演进为「超节点 (SuperPoD)」：<b>NVIDIA</b> 沿铜缆紧耦合单机柜推向极致（GB200 NVL72 → Vera Rubin NVL144 → Rubin Ultra NVL576）；<b>华为昇腾</b> 依托自研灵衢 (UnifiedBus) 全光直连与 Hi-ONE NPO 近封装光学，将单一统一编址互联域扩展至 <b>384 → 4,096 → 8,192 → 15,488 颗 NPU</b>。
+  <h1>整机 / 超节点全景 <span class="accent">(NVL 机柜</span> × <span class="accent-intl">TPU Pod / UltraServer</span> × <span class="accent-hw">华为 Atlas)</span></h1>
+  <p class="sub">大模型算力采购单位已从「台 (8卡)」全面演进为「超节点 / Pod」：<b>NVIDIA</b> 沿铜缆紧耦合单机柜推向极致（GB200/300 NVL72 → VR NVL144 → NVL576）；<b>Google TPU Pod</b> 与 <b>AWS Trainium UltraServer</b> 开创并深化云原生全光 3D Torus 与 NeuronSwitch 架构（Ironwood 9,216 芯达 42.5 EF FP8）；<b>华为昇腾</b> 依托自研灵衢全光直连与 Hi-ONE NPO 将单一统一编址域扩展至 <b>384 → 8,192 → 15,488 颗 NPU</b>。
   下表系统级算力统一以 <b>PFLOPS / EFLOPS 稠密值</b> 计（1,000 PF = 1 EF）。</p>
 
   <div class="preset-bar" style="margin-top:20px">
     <span class="preset-lbl">⚡ 超节点一键横向对比：</span>
-    <button class="preset-btn hw" data-kind="system" data-ids="atlas-900-a3-cm384,gb200-nvl72,gb300-nvl72">CloudMatrix 384 vs GB200 / GB300 NVL72</button>
-    <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-64,gb200-nvl72,gb300-nvl72,vr-nvl144">单柜密度：Atlas 950 (64卡) vs NVL72 / NVL144</button>
-    <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-8192,atlas-960e-npo,atlas-960-15488,vr-nvl144,rubin-ultra-nvl576">顶级超节点：Atlas 950/960E/960 vs VR144/NVL576</button>
+    <button class="preset-btn intl" data-kind="system" data-ids="google-tpu-ironwood-pod,aws-trn3-ultraserver,gb200-nvl72,gb300-nvl72,vr-nvl144,atlas-950-8192">🌍 全球顶级超节点对决 (TPU Ironwood / Trn3 / NVL / Atlas 950)</button>
+    <button class="preset-btn hw" data-kind="system" data-ids="atlas-900-a3-cm384,gb200-nvl72,gb300-nvl72,aws-trn2-ultraserver">CloudMatrix 384 vs GB200 / GB300 NVL72 / Trn2</button>
+    <button class="preset-btn hw" data-kind="system" data-ids="atlas-950-64,gb200-nvl72,gb300-nvl72,vr-nvl144,aws-trn3-ultraserver">单柜/紧凑级：Atlas 950 (64卡) vs NVL72 / NVL144 / Trn3</button>
+    <button class="preset-btn intl" data-kind="system" data-ids="dgx-h100,hgx-b200,amd-mi300x-8x,amd-mi355x-8x,intel-gaudi3-8x,atlas-800t-a3">标准 8 卡机对比 (HGX B200 / MI355X / Gaudi 3 / Atlas 800T A3)</button>
     <button class="preset-btn dom" data-kind="system" data-ids="atlas-900-a3-cm384,atlas-850e,atlas-950-8192,kunlunxin-tianchi-512">国产超节点对比 (华为 Atlas vs 昆仑芯天池 512)</button>
   </div>
 </header>
@@ -59,6 +62,7 @@
       <span class="chip on" data-sys-vgroup="all">全部系统</span>
       <span class="chip chip-hw" data-sys-vgroup="huawei">华为 Atlas</span>
       <span class="chip" data-sys-vgroup="nvidia">NVIDIA NVL / DGX</span>
+      <span class="chip chip-intl" data-sys-vgroup="intl">海外其他 (TPU/AWS/AMD/Intel)</span>
       <span class="chip chip-dom" data-sys-vgroup="domestic">国产其他</span>
       <span class="chip chip-hw" id="chip-supernode-only">仅看超节点</span>
       <span class="spacer"></span>
@@ -81,12 +85,17 @@
 
   <!-- 4. 双线演进脉络 -->
   <section class="block">
-    <h2>中美两条超节点演进脉络对比</h2>
+    <h2>全球三大超节点演进脉络对比</h2>
     <div class="insight-grid">
       <div class="insight-card">
         <div class="ic-eyebrow">NVIDIA Path · 铜缆单柜极致密度</div>
         <h3>DGX (8卡) → NVL72 (72卡) → NVL144 → NVL576 (1柜 600 kW)</h3>
         <p>单节点 BF16 训练：DGX A100 <b>2.5 PF</b> → DGX H100 <b>8 PF</b> → HGX B200 <b>18 PF</b>；机柜级超节点 FP4 推理：GB200 NVL72 <b>720 PF</b> → GB300 NVL72 <b>1.08 EF</b> → Vera Rubin NVL144 <b>3.6 EF</b> → Rubin Ultra NVL576 <b>15 EF</b>。五年间单柜功耗从 6.5 kW 走向 <b>600 kW</b>，液冷与供电密度成为数据中心核心瓶颈。</p>
+      </div>
+      <div class="insight-card intl">
+        <div class="ic-eyebrow">Cloud Hyperscaler Path · TPU OCS &amp; AWS UltraServer</div>
+        <h3>TPU v5p (8960芯) → Ironwood (9216芯 42.5 EF) × AWS Trn3 (144芯)</h3>
+        <p>云巨头绕开传统交换机树形瓶颈：<b>Google TPU</b> 以 3D Torus 无交换机直连叠加 <b>OCS 动态光路开关</b>，将 9,216 颗 Ironwood 编织为 <b>42.5 EF FP8 + 1.77 PB HBM3e</b> 超大统一域；<b>AWS</b> 通过 NeuronSwitch-v1 将 144 颗 3nm Trainium3 组成 <b>20.7 TB HBM3e / 362 PF FP8</b> 的机柜级 UltraServer；<b>AMD / Intel</b> 则推动 OCP 开放液冷机柜与标准以太网 RoCE / UEC 生态。</p>
       </div>
       <div class="insight-card hw">
         <div class="ic-eyebrow">Huawei Path · 灵衢全光与 NPO 超大规模域</div>

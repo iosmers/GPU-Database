@@ -31,7 +31,7 @@
 
 ### 厂商定义 (`VENDORS`)
 
-每个厂商包含 `{ name, short, group, origin }`，其中 `group` 必须为 `"nvidia" | "huawei" | "domestic"`，`origin` 为 `"intl" | "cn"`。
+每个厂商包含 `{ name, short, group, origin }`，其中 `group` 必须为 `"nvidia" | "intl" | "huawei" | "domestic"`，`origin` 为 `"intl" | "cn"`。
 
 ### 单卡条目 (`GPUS`)
 
@@ -81,7 +81,7 @@
 node scripts/validate-data.js
 
 # 2. 检查前端脚本语法
-node --check assets/data.js && node --check assets/app.js
+node --check assets/data.js && node --check assets/app.js && node --check assets/calculator.js
 
 # 3. 启动本地服务并打开浏览器检查受影响页面
 python3 -m http.server 8080

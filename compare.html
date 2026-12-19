@@ -17,6 +17,8 @@
   <a class="navlink" href="systems.html">整机 / 超节点</a>
   <a class="navlink active" href="compare.html"><span class="nav-dot cmp"></span>综合对比</a>
   <a class="navlink nav-domestic" href="domestic.html"><span class="nav-dot dom"></span>国产芯片</a>
+  <a class="navlink nav-intl" href="overseas.html"><span class="nav-dot intl"></span>海外厂商</a>
+  <a class="navlink nav-calc" href="calculator.html"><span class="nav-dot calc"></span>显存计算器</a>
   <span class="nav-sep" aria-hidden="true"></span>
   <a class="navlink" href="ampere.html">Ampere</a>
   <a class="navlink" href="hopper.html">Hopper</a>
@@ -29,15 +31,15 @@
 
 <header class="page-head">
   <span class="eyebrow">Cross-Vendor Analytics · Roofline &amp; SuperPoDs</span>
-  <h1>综合对比分析 <span class="accent-hw">华为昇腾</span> × <span class="accent">NVIDIA</span> × <span class="accent-dom">国产芯片</span></h1>
-  <p class="sub">把单卡 <b>Roofline（算力 vs 显存带宽）</b>、<b>超节点系统级算力/显存/互联规模</b> 与 <b>算存比/能效比派生指标</b> 放在同一坐标系下审视：既看清芯片制程的真实代差，也看清全光超节点如何重构大模型基础设施格局。</p>
+  <h1>综合对比分析 <span class="accent-hw">华为昇腾</span> × <span class="accent">NVIDIA</span> × <span class="accent-intl">海外多厂商</span> × <span class="accent-dom">国产芯片</span></h1>
+  <p class="sub">把 <b>NVIDIA、AMD Instinct、Google TPU、AWS Trainium、Intel Gaudi、华为昇腾与国产芯片</b> 的单卡 <b>Roofline（算力 vs 显存带宽）</b>、<b>超节点/Pod 系统级规模</b> 与 <b>算存比/能效比派生指标</b> 放在同一坐标系下审视：全面看清芯片制程、云厂商自研 ASIC 与全光超节点如何重塑大模型基础设施格局。</p>
 
   <div class="preset-bar" style="margin-top:22px">
     <span class="preset-lbl">🎯 一键发起精选横向对比：</span>
+    <button class="preset-btn intl" data-ids="mi355x,tpu-ironwood,trainium3,gaudi-3-oam,b200,b300,ascend-950dt">🌍 全球旗舰单卡大混战 (MI355X / Ironwood / Trn3 / Gaudi 3 / B200 / 950DT)</button>
+    <button class="preset-btn hw" data-kind="system" data-ids="google-tpu-ironwood-pod,aws-trn3-ultraserver,atlas-900-a3-cm384,atlas-950-8192,atlas-960e-npo,gb200-nvl72,vr-nvl144,rubin-ultra-nvl576">🏛️ 全球超节点 &amp; Pod 终极对决</button>
     <button class="preset-btn hw" data-ids="ascend-910b1,ascend-910c,ascend-950dt,ascend-960dt,h100-sxm,h200-sxm,b200,vr200">🔥 华为昇腾 vs NVIDIA 旗舰单卡</button>
-    <button class="preset-btn hw" data-kind="system" data-ids="atlas-900-a3-cm384,atlas-950-64,atlas-950-8192,atlas-960e-npo,gb200-nvl72,vr-nvl144,rubin-ultra-nvl576">🏛️ 中美超节点旗舰大对决</button>
     <button class="preset-btn dom" data-ids="ascend-910b1,ascend-910c,ascend-950dt,cambricon-mlu590,kunlunxin-p800,mtt-s5000,metax-c550,hygon-k100-ai,biren-br100">🇨🇳 国产主力训练卡横评</button>
-    <button class="preset-btn" data-ids="ascend-950pr,ascend-960pr,h20,rubin-cpx,l40s,atlas-300i-duo">⚡ PD 分离 &amp; 推理专用卡对决</button>
   </div>
 </header>
 
@@ -45,7 +47,7 @@
   <!-- 1. 超节点多维对比图 -->
   <section class="block accent-hw">
     <h2>超节点 (SuperPoD) 多维可视化对比</h2>
-    <p class="desc">切换不同指标对比 <b>华为 Atlas 900 A3 / Atlas 950 / Atlas 960E NPO / Atlas 960</b>、<b>NVIDIA GB200/GB300 NVL72 / Vera Rubin NVL144 / Rubin Ultra NVL576</b> 与 <b>百度昆仑芯 天池 512</b> 的系统级能力。</p>
+    <p class="desc">切换不同指标对比 <b>华为 Atlas 超节点</b>、<b>NVIDIA NVL 机柜</b>、<b>Google TPU v5p / v6e / Ironwood Pod</b>、<b>AWS Trn2 / Trn3 UltraServer</b> 与 <b>昆仑芯天池 512</b> 的系统级能力。</p>
     <div id="supernode-chart"></div>
   </section>
 
@@ -72,18 +74,23 @@
         <h3>NVIDIA「单柜铜缆极致密度」vs 华为「全光跨柜超大规模」</h3>
         <p>依托 TSMC 4NP/3nm 与 HBM3e/HBM4，NVIDIA 用 <b>72–144 颗芯片 (最高 576 die)</b> 在 <b>1 机柜 120–600 kW</b> 内压出 1.2–5 EF FP8；华为受限于先进制程，以 <b>灵衢全光互联 (UB 2.0 + Hi-ONE NPO)</b> 把超节点扩展至 <b>384 → 4,096 → 15,488 颗 NPU</b>，在整系统总算力与 PB 级统一显存上实现正面抗衡甚至反超，代偿维度是机房面积与供电规模。</p>
       </div>
+      <div class="insight-card intl">
+        <div class="ic-eyebrow">02 · Non-NVIDIA Overseas Challengers</div>
+        <h3>海外多极格局：AMD 开放大显存 × 云巨头自研 ASIC × 开放以太网</h3>
+        <p><b>AMD Instinct MI355X</b> 以 288GB HBM3e + 8 TB/s + 10.1 PF FP4 正面逼近 B200/B300；<b>Google TPU Ironwood</b> 以 9,216 芯 3D Torus + OCS 释放 42.5 EF FP8 引领云端超算；<b>AWS Trn3 UltraServer</b> (144 芯 20.7 TB HBM3e) 在 FP8 与总显存上精准对齐 GB300 NVL72；<b>Intel Gaudi 3</b> 则用片上 24×200GbE RoCE v2 打破专有交换机锁定。</p>
+      </div>
       <div class="insight-card">
-        <div class="ic-eyebrow">02 · Inference Architecture</div>
+        <div class="ic-eyebrow">03 · Inference Architecture</div>
         <h3>PD 分离硬件分化：行业高度趋同</h3>
         <p>2026 年起中美旗舰不约而同把推理芯片拆成两支：<b>NVIDIA Rubin CPX (GDDR7, 30 PF FP4) + VR200 (HBM4)</b>，以及 <b>华为 Ascend 950PR (HiBL 1.0, 1.6 TB/s) + 950DT (HiZQ 2.0, 4 TB/s)</b>。这标志着超长上下文与 MoE 时代「一颗芯片通吃 Prefill 与 Decode」已不再经济。</p>
       </div>
       <div class="insight-card dom">
-        <div class="ic-eyebrow">03 · Domestic Landscape</div>
+        <div class="ic-eyebrow">04 · Domestic Landscape</div>
         <h3>国产「一超多强」：华为全栈超节点 + 诸侯卡位 GPGPU</h3>
         <p>在单卡维度，<b>寒武纪思元 590 (96GB HBM2e)、昆仑芯 P800 (96GB HBM3)、摩尔线程 MTT S5000 (原生 FP8 1 PF)、沐曦 C550/C600 (类 CUDA MXMACA)、海光 K100-AI (ROCm/DTK)</b> 已补齐 A100–H20 级生态空缺；但在 <b>自研 HBM、千卡级统一编址超节点与光引擎</b> 等系统工程纵深上，华为昇腾处于绝对领跑位。</p>
       </div>
       <div class="insight-card">
-        <div class="ic-eyebrow">04 · Software Stack &amp; Migration</div>
+        <div class="ic-eyebrow">05 · Software Stack &amp; Migration</div>
         <h3>软件栈分化：CUDA 兼容派 vs 原生深耕派</h3>
         <p>国产芯片呈现两条生态路径：① <b>类 CUDA 平滑迁移派</b>（海光 DTK、沐曦 MXMACA、摩尔线程 MUSA、天数智芯），主打降低存量 PyTorch/vLLM 迁移门槛；② <b>原生架构深耕派</b>（华为 CANN / Ascend C / UBMEM 融合核、寒武纪 MagicMind、昆仑芯 XPU），虽前期适配投入更大，但在超节点对称内存与极限 MFU 优化上拥有更高天花板。</p>
       </div>

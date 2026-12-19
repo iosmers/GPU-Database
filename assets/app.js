@@ -149,7 +149,7 @@ function getFiltered() {
       return (va - vb) * state.sortDir;
     });
   } else {
-    const groupOrder = { huawei: 0, nvidia: 1, domestic: 2 };
+    const groupOrder = { huawei: 0, nvidia: 1, intl: 2, domestic: 3 };
     if (cfg.sortByVendorFirst) {
       list.sort((a, b) =>
         (groupOrder[getVGroup(a.vendor)] - groupOrder[getVGroup(b.vendor)]) ||
@@ -310,7 +310,7 @@ function renderCompareBar() {
   bar.classList.toggle("show", picked.length > 0);
   bar.querySelector(".picked").innerHTML = picked.map(g => {
     const vg = getVGroup(g.vendor);
-    const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : "";
+    const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : vg === "intl" ? "intl" : "";
     return `<span class="${cls}" data-id="${g.id}" title="点击移除">${g.name} ✕</span>`;
   }).join("");
   bar.querySelector(".btn").disabled = picked.length < 2;
@@ -371,7 +371,7 @@ function showCompare() {
   table.innerHTML =
     `<thead><tr><th>参数</th>${picked.map(g => {
       const vg = getVGroup(g.vendor);
-      const cls = vg === "huawei" ? "th-hw" : vg === "domestic" ? "th-dom" : "";
+      const cls = vg === "huawei" ? "th-hw" : vg === "domestic" ? "th-dom" : vg === "intl" ? "th-intl" : "";
       return `<th class="${cls}">${g.name}</th>`;
     }).join("")}</tr></thead>` +
     `<tbody>` + CMP_ROWS.map(r => {
@@ -491,7 +491,7 @@ function renderSysCompareBar() {
   bar.classList.toggle("show", picked.length > 0);
   bar.querySelector(".picked").innerHTML = picked.map(s => {
     const vg = getVGroup(s.vendor);
-    const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : "";
+    const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : vg === "intl" ? "intl" : "";
     return `<span class="${cls}" data-id="${s.id}" title="点击移除">${s.name} ✕</span>`;
   }).join("");
   bar.querySelector(".btn").disabled = picked.length < 2;
@@ -535,7 +535,7 @@ function showSystemCompare() {
   table.innerHTML =
     `<thead><tr><th>维度</th>${picked.map(s => {
       const vg = getVGroup(s.vendor);
-      const cls = vg === "huawei" ? "th-hw" : vg === "domestic" ? "th-dom" : "";
+      const cls = vg === "huawei" ? "th-hw" : vg === "domestic" ? "th-dom" : vg === "intl" ? "th-intl" : "";
       return `<th class="${cls}">${s.name}</th>`;
     }).join("")}</tr></thead>` +
     `<tbody>` + SYS_CMP_ROWS.map(r => {
@@ -650,7 +650,7 @@ function renderRooflineChart(containerId) {
   if (!wrap) return;
 
   let metric = "bf16";
-  const activeGroups = new Set(["nvidia", "huawei", "domestic"]);
+  const activeGroups = new Set(["nvidia", "intl", "huawei", "domestic"]);
 
   const METRICS = {
     bf16: { label: "BF16 / FP16 (TF)", get: g => g.compute.bf16 ?? g.compute.fp16, unit: "TF" },
@@ -661,6 +661,7 @@ function renderRooflineChart(containerId) {
 
   const HIGHLIGHT_LABELS = new Set([
     "a100-sxm-80", "h100-sxm", "h200-sxm", "h20", "b200", "b300", "vr200", "rubin-cpx", "rubin-ultra",
+    "mi300x", "mi325x", "mi355x", "tpu-v5p", "tpu-v6e", "tpu-ironwood", "trainium2", "trainium3", "gaudi-3-oam",
     "ascend-910b1", "ascend-910c", "ascend-950pr", "ascend-950dt", "ascend-960dt", "ascend-960pr", "ascend-970",
     "cambricon-mlu590", "mtt-s5000", "kunlunxin-p800", "biren-br100", "metax-c550", "hygon-k100-ai"
   ]);
@@ -674,10 +675,12 @@ function renderRooflineChart(containerId) {
         ).join("")}
         <span class="toolbar-label" style="margin-left:8px">阵营</span>
         <span class="chip on" data-rf-group="nvidia">NVIDIA</span>
+        <span class="chip chip-intl on" data-rf-group="intl">海外其他</span>
         <span class="chip chip-hw on" data-rf-group="huawei">华为昇腾</span>
         <span class="chip chip-dom on" data-rf-group="domestic">国产其他</span>
         <div class="chart-legend">
           <span class="lg-item"><span class="lg-dot nv"></span>NVIDIA</span>
+          <span class="lg-item"><span class="lg-dot intl"></span>海外其他</span>
           <span class="lg-item"><span class="lg-dot hw"></span>华为昇腾</span>
           <span class="lg-item"><span class="lg-dot dom"></span>国产其他</span>
         </div>
@@ -758,8 +761,8 @@ function renderRooflineChart(containerId) {
     html += `<text x="${pad.l + pw / 2}" y="${H - 4}" text-anchor="middle" fill="#57564f" font-size="12" font-weight="650">显存带宽 (Memory Bandwidth, 对数刻度)</text>`;
     html += `<text x="18" y="${pad.t + ph / 2}" text-anchor="middle" fill="#57564f" font-size="12" font-weight="650" transform="rotate(-90 18 ${pad.t + ph / 2})">${m.label} Dense 算力 (对数刻度)</text>`;
 
-    // 数据点 (先画 NVIDIA/Domestic，最后画华为昇腾保证最清晰可见)
-    const order = { nvidia: 0, domestic: 1, huawei: 2 };
+    // 数据点 (先画 NVIDIA/Domestic/Intl，最后画华为昇腾保证最清晰可见)
+    const order = { nvidia: 0, domestic: 1, intl: 2, huawei: 3 };
     pts.sort((a, b) => order[getVGroup(a.vendor)] - order[getVGroup(b.vendor)]);
 
     const allCoords = pts.map(g => ({ id: g.id, x: sx(g.mem.bw), y: sy(m.get(g)) }));
@@ -781,8 +784,8 @@ function renderRooflineChart(containerId) {
       const vg = getVGroup(g.vendor);
       const x = sx(g.mem.bw);
       const y = sy(m.get(g));
-      const color = vg === "huawei" ? "#cf0a2c" : vg === "domestic" ? "#2b59c3" : "#5d9600";
-      const fill = vg === "huawei" ? "#cf0a2c" : vg === "domestic" ? "#2b59c3" : "#76b900";
+      const color = vg === "huawei" ? "#cf0a2c" : vg === "domestic" ? "#2b59c3" : vg === "intl" ? "#0f766e" : "#5d9600";
+      const fill = vg === "huawei" ? "#cf0a2c" : vg === "domestic" ? "#2b59c3" : vg === "intl" ? "#0f766e" : "#76b900";
 
       html += `<g class="rf-pt" data-id="${g.id}" style="cursor:pointer">`;
       if (g.future) {
@@ -790,6 +793,8 @@ function renderRooflineChart(containerId) {
       }
       if (vg === "huawei") {
         html += `<polygon points="${x.toFixed(1)},${(y - 7.5).toFixed(1)} ${(x + 7.5).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + 7.5).toFixed(1)} ${(x - 7.5).toFixed(1)},${y.toFixed(1)}" fill="${fill}" stroke="#fff" stroke-width="1.6"/>`;
+      } else if (vg === "intl") {
+        html += `<polygon points="${x.toFixed(1)},${(y - 7.2).toFixed(1)} ${(x + 6.8).toFixed(1)},${(y + 5.6).toFixed(1)} ${(x - 6.8).toFixed(1)},${(y + 5.6).toFixed(1)}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
       } else if (vg === "domestic") {
         html += `<rect x="${(x - 5.5).toFixed(1)}" y="${(y - 5.5).toFixed(1)}" width="11" height="11" rx="2.5" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
       } else {
@@ -800,6 +805,14 @@ function renderRooflineChart(containerId) {
       if (HIGHLIGHT_LABELS.has(g.id)) {
         const shortName = g.name
           .replace("Ascend ", "昇腾 ")
+          .replace("AMD Instinct ", "")
+          .replace("Google TPU ", "TPU ")
+          .replace(" (Trillium)", "")
+          .replace(" (v7)", "")
+          .replace("AWS Trainium", "Trn")
+          .replace(" (Trn2)", "")
+          .replace(" (Trn3)", "")
+          .replace("Intel Gaudi 3 OAM (HL-325L)", "Gaudi 3")
           .replace(" (A2 满血)", "")
           .replace(" (A3 双 Die)", "")
           .replace(" (Atlas 350)", "")
@@ -870,7 +883,7 @@ function renderRooflineChart(containerId) {
         if (Math.hypot(chosen.dx, chosen.dy) > 19) {
           labelsHtml += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${chosen.lx.toFixed(1)}" y2="${(chosen.ly - 3).toFixed(1)}" stroke="${color}" stroke-width="0.9" opacity="0.5" pointer-events="none"/>`;
         }
-        labelsHtml += `<text x="${chosen.lx.toFixed(1)}" y="${chosen.ly.toFixed(1)}" text-anchor="${chosen.anchor}" fill="${vg === "huawei" ? "#a30823" : "#2f2f2b"}" font-size="10.6" font-weight="${vg === "huawei" ? "700" : "600"}" style="pointer-events:none;paint-order:stroke;stroke:#faf9f0;stroke-width:3px;stroke-linejoin:round">${shortName}</text>`;
+        labelsHtml += `<text x="${chosen.lx.toFixed(1)}" y="${chosen.ly.toFixed(1)}" text-anchor="${chosen.anchor}" fill="${vg === "huawei" ? "#a30823" : vg === "intl" ? "#115e59" : "#2f2f2b"}" font-size="10.6" font-weight="${vg === "huawei" || vg === "intl" ? "700" : "600"}" style="pointer-events:none;paint-order:stroke;stroke:#faf9f0;stroke-width:3px;stroke-linejoin:round">${shortName}</text>`;
       }
     });
 
@@ -966,6 +979,7 @@ function renderSupernodeChart(containerId) {
         <div class="chart-legend">
           <span class="lg-item"><span class="lg-dot hw"></span>华为 Atlas 超节点</span>
           <span class="lg-item"><span class="lg-dot nv"></span>NVIDIA NVL / DGX</span>
+          <span class="lg-item"><span class="lg-dot intl"></span>海外其他 (TPU/AWS/AMD)</span>
           <span class="lg-item"><span class="lg-dot dom"></span>国产其他超节点</span>
         </div>
       </div>
@@ -993,7 +1007,7 @@ function renderSupernodeChart(containerId) {
     barsEl.innerHTML = items.map(s => {
       const val = m.get(s);
       const vg = getVGroup(s.vendor);
-      const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : "nv";
+      const cls = vg === "huawei" ? "hw" : vg === "domestic" ? "dom" : vg === "intl" ? "intl" : "nv";
       const pct = Math.max(4, Math.round(Math.sqrt(val / maxV) * 100));
       const valStr = m.unit === "PF"
         ? fmtSysPF(val)
@@ -1057,6 +1071,7 @@ function renderEfficiencyTable(containerId) {
       <span class="chip on" data-ef-vg="all">全部主力卡</span>
       <span class="chip chip-hw" data-ef-vg="huawei">华为昇腾</span>
       <span class="chip" data-ef-vg="nvidia">NVIDIA</span>
+      <span class="chip chip-intl" data-ef-vg="intl">海外其他</span>
       <span class="chip chip-dom" data-ef-vg="domestic">国产其他</span>
       <span class="spacer"></span>
       <span class="count" id="${containerId}-cnt"></span>
@@ -1156,11 +1171,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const hs = document.getElementById("hero-stats");
   if (hs && !hs.dataset.custom) {
+    const intlCount = GPUS.filter(g => getVGroup(g.vendor) === "intl").length;
     const hwCount = GPUS.filter(g => getVGroup(g.vendor) === "huawei").length;
     const domCount = GPUS.filter(g => getVGroup(g.vendor) === "domestic").length;
     const superCount = SYSTEMS.filter(s => s.supernode).length;
     const stats = [
       [GPUS.length, "款 AI 算力芯片", ""],
+      [intlCount, "款海外其他 (AMD/TPU/AWS/Intel)", "stat-intl"],
       [hwCount, "款华为昇腾", "stat-hw"],
       [domCount, "款国产其他公卡", "stat-dom"],
       [SYSTEMS.length, `套整机与超节点 (含 ${superCount} 超节点)`, ""],
